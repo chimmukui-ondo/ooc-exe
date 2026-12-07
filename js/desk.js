@@ -35,7 +35,7 @@ function show(i, anim = true, p = 0) {
 }
 async function copy() {
   finish(); const ok = await OC.copy(OC.fill(txt()));
-  const crt = $("crt"); crt.classList.remove("flash"); void crt.offsetWidth; crt.classList.add("flash");
+  const crt = $("crt"); crt.classList.remove("flash"); void crt.offsetWidth; crt.classList.add("flash"); setTimeout(() => crt.classList.remove("flash"), 450);
   const o = D[cur]; say(ok ? `${o.f}${o.parts.length > 1 ? " OOC " + "①②③④"[part] : ""} 명령문이 클립보드에 복사되었습니다.` : "복사가 막혔어요. 화면의 글을 길게 눌러 복사하세요.");
 }
 function rand() { let i; do { i = Math.floor(Math.random() * D.length); } while (i === cur); show(i); say(`랜덤으로 ${i + 1}번을 열었습니다.`); }
