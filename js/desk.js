@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const esc = OC.esc;
 let cur = OC.load("cur", 0); if (!D[cur]) cur = 0;
 let part = 0, typer = 0;
-const APPN = { aegyo: "애교 파이터", dream: "꿈 별자리", plan: "우산 작전 보드게임" };
+const APPN = { aegyo: "애교 파이터", dream: "꿈 별자리", plan: "우산 작전 보드게임", status: "상태창 열람", search: "잠금 풀린 휴대폰", balance: "밸런스 퀴즈쇼" };
 OC.bindNames($("pc"), $("npc"));
 const marked = b => esc(OC.fillWith(b, (n, j) => "\u0001" + n + "\u0002" + j)).replace(/\u0001/g, "<mark>").replace(/\u0002/g, "</mark>");
 const icn = o => o.app ? `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="12" fill="#2f2d2a"/><rect x="2" y="3" width="12" height="10" fill="#f3f1ec"/><rect x="2" y="3" width="12" height="2" fill="${o.c}"/><path d="M6 7h1v1h1V7h1v1h1v2H9v1H8v1H7v-1H6v-1H5V8h1z" fill="${o.c}"/></svg>`

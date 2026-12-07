@@ -1,4 +1,4 @@
-/* hash router: #aegyo #dream #plan open dedicated screens, anything else = desk */
+/* hash router: #aegyo #dream #plan #status #search #balance open dedicated screens, anything else = desk */
 (function(){
 const APPS = window.APPS || {};
 const started = {};
