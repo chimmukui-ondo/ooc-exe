@@ -49,7 +49,7 @@ const SAMPLE2 = `[1단계]
 기한: 이번 장마가 끝나기 전
 지운문장: 3단계에서 그냥 고백한다
 낙서: 그냥 말하면 안 되나… 아니야 우산이 낫다
-결말: {PC}이(가) 휴대폰을 집어 들었다. {NPC}은(는) 0.5초 만에 화면을 껐다. "…장보기 목록이야." {PC}은(는) 웃기만 했고, 그날 비는 오지 않았다.`;
+결말: {PC}이(가) 휴대폰 화면을 들여다본 순간, {NPC}은(는) 0.5초 만에 화면을 껐다. "…장보기 목록이야." 목소리가 반 박자 높았고, 귀 끝은 이미 빨갰다. 그날 비는 오지 않았다.`;
 const TILES = [
   { k:"start", dc:1, dr:3, mc:1, mr:3 }, { k:"step", s:0, dc:2, dr:3, mc:2, mr:3 }, { k:"chance", c:0, dc:3, dr:3, mc:3, mr:3 },
   { k:"step", s:1, dc:4, dr:3, mc:3, mr:2 }, { k:"trap", dc:5, dr:3, mc:2, mr:2 }, { k:"step", s:2, dc:5, dr:2, mc:1, mr:2 },
@@ -241,7 +241,7 @@ function showEnd(win, sum, k) {
   box.innerHTML = `<div class="pl-endbox" role="dialog" aria-modal="true" aria-label="작전 결과">
     <span class="big ${win ? "win" : ""}">${win ? "작전 성공" : "들켰다!"}</span>
     <p style="font-size:13px;color:var(--sub)">주사위 합 ${sum} · 필요 ${k} 이상 · 자체 평가 ${B.prob}%</p>
-    ${win ? `<p class="scene">비는 계획대로 내렸고, 우산은 하나였다. ${esc(OC.PC() + OC.josa(OC.PC(), "은(는)"))} 아무것도 묻지 않고 우산 안으로 들어왔다. ${B.steps[3] && B.steps[3].exp ? esc(B.steps[3].exp) : ""}</p>`
+    ${win ? `<p class="scene">비는 계획대로 내렸고, 우산은 하나였다. ${esc(OC.PC() + OC.josa(OC.PC(), "이(가)"))} 우산 아래로 들어온 순간, ${esc(OC.NPC() + OC.josa(OC.NPC(), "은(는)"))} 연습한 대사를 전부 잊어버리고 우산만 조금 더 기울였다.${B.steps[3] && B.steps[3].line ? ` 준비했던 말은 끝내 속으로만 삼켰다. "${esc(B.steps[3].line.replace(/^["“]|["”]$/g, ""))}"` : ""}</p>`
     : `<p class="scene">${esc(B.end || "계획서를 들켰다.")}</p>${ex ? `<p>찬스 카드 발동 · "${esc(ex.replace(/^["“]|["”]$/g, ""))}"</p>` : ""}`}
     ${B.doodle ? `<p style="font-family:'Gowun Dodum',sans-serif;font-size:15px;color:var(--sub)">여백 낙서: ${esc(B.doodle)}</p>` : ""}
     <div class="row"><button class="pl-btn red" data-a="roll2">🎲 다시 굴리기</button><button class="pl-btn ghost" data-a="again">처음 칸부터</button><button class="pl-btn ghost" data-a="endx">닫기</button></div></div>`;

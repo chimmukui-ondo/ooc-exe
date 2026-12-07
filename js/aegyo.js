@@ -8,65 +8,65 @@ const RK = { P:"성공", G:"반쯤 성공", F:"거부" };
 const GN = { S:"애교 장인", A:"타고난 재능", B:"노력형", C:"뚝딱이", D:"애교 불능" };
 const SAMPLE1 = `[미션1]
 결과: 성공
+반응: 카드를 두 번 뒤집어 보더니 "이거 누가 만들었어?" 하고 눈을 가늘게 떴다.
 행동: 소파에 앉은 {PC}의 이름을 세 번이나 길게 늘여 불렀다. 마지막엔 목소리가 살짝 갈라졌다.
 대사: "{PC}…야아… 이제 됐지? 진짜 됐지?"
-반응: {PC}이(가) 무슨 일이냐는 얼굴로 고개를 갸웃했다.
 수치심: 22
 속마음: 위원회가 누군지 몰라도 반드시 찾아낸다.
 
 [미션2]
 결과: 반쯤
+반응: 카드를 읽자마자 이미 볼이 반쯤 부풀어 있었다.
 행동: 볼을 부풀리고 입술을 내밀었지만 2초 만에 웃음이 터져 버렸다.
 대사: "흥. …아니, 잠깐만, 다시 할게."
-반응: {PC}이(가) 웃음을 참느라 어깨를 떨었다.
 수치심: 38
 속마음: 거울 앞에서 연습할 땐 됐는데.
 
 [미션3]
 결과: 성공
+반응: "조르는 건 원래 잘해." 하고 별일 아니라는 듯 카드를 주머니에 넣었다.
 행동: {PC}의 소매 끝을 손가락 두 개로 잡고 살짝 흔들었다.
 대사: "이거 하나만. 응? 하나만 사 줘."
-반응: {PC}이(가) 지갑을 꺼내다 말고 멈칫했다.
 수치심: 41
 속마음: 생각보다 효과가 좋아서 더 곤란하다.
 
 [미션4]
 결과: 거부
+반응: 카드를 읽고 한참 굳어 있다가 천천히 내려놓았다.
 행동: 입을 열었다가 그대로 다물고 고개를 저었다.
 대사: "그건 사람이 할 짓이 아니야. 위원회고 뭐고 이건 못 해."
-반응: {PC}이(가) "뭘 못 한다는 거야?" 하고 물었다.
 수치심: 55
 속마음: 이걸로 탈락이면 차라리 탈락하겠다.
 
 [미션5]
 결과: 반쯤
+반응: "사진은 남잖아…" 하고 작게 중얼거리며 휴대폰을 꺼냈다.
 행동: 셀카를 찍으며 손가락 하트는 했지만 시선은 끝까지 화면 밖에 있었다.
 대사: "빨리 찍어. 한 장만이야."
-반응: {PC}이(가) 그 사진을 바로 배경 화면으로 바꿨다.
 수치심: 63
 속마음: 지워 달라고 하면 더 이상해 보이겠지.
 
 [미션6]
 결과: 성공
+반응: 카드를 받자마자 뒤집어 엎어 놓고 헛기침을 했다.
 행동: 괜히 앞머리를 정리하다가 작게 물었다. 대답을 듣기도 전에 귀부터 빨개졌다.
 대사: "…나, 멋있어?"
-반응: {PC}이(가) "응. 멋있어." 하고 바로 대답했다.
 수치심: 77
 속마음: 왜 물어봤지. 왜. 근데 좋았다.
 
 [미션7]
 결과: 성공
+반응: "이건 너무하잖아." 하면서도 카드를 끝까지 다시 읽었다.
 행동: {PC}의 어깨에 기대 3초를 버티다가 그대로 얼굴을 묻었다.
 대사: "피곤해… 조금만 이러고 있을래."
-반응: {PC}이(가) 아무 말 없이 머리를 쓰다듬었다.
 수치심: 86
 속마음: 이건 미션이라서 하는 거다. 미션이라서.
 
 [미션8]
 결과: 반쯤
+반응: 마지막 카드라는 걸 확인하고 크게 숨을 들이쉬었다.
 행동: 이마로 {PC}의 어깨를 콩, 콩 두 번 박았다. 본인은 이걸 애교라고 우겼다.
 대사: "이게 내 애교야. 이름은 박치기."
-반응: {PC}이(가) 웃으며 "그거 그냥 박치기잖아." 했다.
 수치심: 94
 속마음: 내년에도 위원회가 오면 이사 간다.`;
 const SAMPLE2 = `[결과]
@@ -270,29 +270,30 @@ function renderStep(fresh) {
   if (skipType) { skipType(); skipType = null; }
   $("#agNext").textContent = (step >= 4 && stage >= M.length - 1) ? "RANK ▶" : step >= 4 ? "NEXT ▶" : "▼";
   think().classList.remove("on");
-  const prev = []; if (step > 1 && m.act) prev.push("· " + m.act); if (step > 2 && m.line) prev.push(`${OC.NPC()} ▸ ${m.line}`); if (step > 3 && m.react) prev.push(`${OC.PC()} ▸ ${m.react}`);
+  const prev = []; if (step > 1 && m.react) prev.push("· " + m.react); if (step > 2 && m.act) prev.push("· " + m.act); if (step > 3 && m.line) prev.push(`${OC.NPC()} ▸ ${m.line}`);
+  const pcN = OC.PC() + OC.josa(OC.PC(), "이(가)");
   hist.innerHTML = prev.map(p => `<li>${esc(p)}</li>`).join("");
   line.className = "line";
   if (step === 0) {
     big.textContent = RN[m.r]; big.dataset.r = m.r; big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop");
     $("#agMt").textContent = `MISSION ${m.n} · ${MT[m.n - 1]}`;
     tag.textContent = "MISSION " + m.n; tag.dataset.who = "nar";
-    skipType = OC.typeOut(line, `${MT[m.n - 1]} — 결과: ${RK[m.r]}`, 50, scheduleAuto);
+    skipType = OC.typeOut(line, `${pcN} 카드를 내밀었다 · ${MT[m.n - 1]} — 결과: ${RK[m.r]}`, 50, scheduleAuto);
     if (m.r === "P") { OC.sfx("perfect"); setSprites("happy", "calm", "jump", ""); hearts(10); }
     else if (m.r === "G") { OC.sfx("good"); setSprites("shy", "calm", "wobble", ""); hearts(4); }
     else { OC.sfx("fail"); setSprites("dizzy", "calm", "shake", ""); const ar = $("#agArena"); ar.classList.remove("quake"); void ar.offsetWidth; ar.classList.add("quake"); }
   } else if (step === 1) {
+    tag.textContent = "카드를 받고"; tag.dataset.who = "npc"; line.className = "line nar"; OC.sfx("blip");
+    setSprites(m.shame > 60 ? "shy" : "normal", "happy", "wobble", "jump");
+    skipType = OC.typeOut(line, m.react || "(첫 반응 기록 없음)", 40, scheduleAuto);
+  } else if (step === 2) {
     tag.textContent = "행동"; tag.dataset.who = "nar"; line.className = "line nar"; OC.sfx("blip");
     setSprites(m.r === "F" ? "normal" : m.shame > 60 ? "shy" : "normal", "calm");
     skipType = OC.typeOut(line, m.act || "(행동 기록 없음)", 45, scheduleAuto);
-  } else if (step === 2) {
+  } else if (step === 3) {
     tag.textContent = OC.NPC(); tag.dataset.who = "npc"; OC.sfx("blip");
     setSprites(m.r === "P" ? "happy" : m.shame > 60 ? "shy" : "normal", "calm", "wobble");
     skipType = OC.typeOut(line, m.line || "…", 32, scheduleAuto);
-  } else if (step === 3) {
-    tag.textContent = OC.PC(); tag.dataset.who = "pc"; OC.sfx("blip");
-    setSprites(m.shame > 60 ? "shy" : "normal", m.r === "F" ? "normal" : "happy", "", "jump");
-    skipType = OC.typeOut(line, m.react || "…", 38, scheduleAuto);
   } else {
     tag.textContent = "속마음"; tag.dataset.who = "think"; line.className = "line think"; OC.sfx("blip");
     setSprites(m.shame > 50 ? "shy" : "normal", "calm");
@@ -322,7 +323,7 @@ function openRank() {
     ${R && R.review ? `<div class="ag-card"><h4>위원회 한 줄 평</h4><p>${esc(R.review)}</p></div>` : ""}
     ${sm ? `<div class="ag-card"><h4>가장 의외였던 미션 · ${sm.n}번 ${esc(MT[sm.n - 1])}</h4><p>${esc(R.why || sm.line)}</p></div>` : ""}
     ${R ? `<div class="ag-credits" aria-label="위원회 제출 소감문"><div class="roll">
-      <p><span class="k">AEGYO FIGHTER</span><br>— 최종 편집본 —</p><p><span class="k">출연</span><br>${esc(OC.NPC())}</p><p><span class="k">입회</span><br>${esc(OC.PC())}</p>
+      <p><span class="k">AEGYO FIGHTER</span><br>— 최종 편집본 —</p><p><span class="k">출연</span><br>${esc(OC.NPC())}</p><p><span class="k">카드 전달</span><br>${esc(OC.PC())}</p>
       <p><span class="k">위원회 제출 소감문</span><br>${esc(R.essay || "")}</p><p><span class="k">THANK YOU FOR PLAYING</span><br>♥</p></div></div>
       ${R.last ? `<div class="ag-last"><div class="mochi bob">${mochi({ who:"npc", mood:"shy", blush:.9 })}</div><div class="bub">${esc(R.last.replace(/^["“]|["”]$/g, ""))}</div></div>` : ""}`
     : `<div class="ag-missing"><b>B면 · 결과 보고 답을 넣으면 랭크가 완성돼요</b><span style="font-size:13px">지금 점수는 미션 결과로 계산한 임시 점수예요.</span><button class="ag-btn dark" data-a="rpaste">B면 답 넣으러 가기</button></div>`}
