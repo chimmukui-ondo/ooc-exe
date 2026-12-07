@@ -268,3 +268,7 @@
 .ag-round.start[disabled]{background:#9a8ea6;cursor:not-allowed;animation:none}
 .ag-round.demo{width:62px;height:62px;background:var(--butter);font-size:8px;line-height:1.5;color:var(--pl)}
 .ag-cab2 .ag-note{margin-top:12px}
+/* alignment fixes */
+#v-aegyo .ag-round{display:grid;place-items:center;justify-content:center;align-content:center;text-align:center;padding:0}
+#v-aegyo .ag-round>span{display:block;margin:0 auto;letter-spacing:0}
+.ag-counter .side{margin:0 5px}

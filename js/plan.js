@@ -168,13 +168,15 @@ function start(r1, r2) {
   requestAnimationFrame(() => { layout(); go(0, true); });
 }
 function tileLabel(t) {
-  if (t.k === "start") return `<span class="no">START</span><span class="nm">작전 개시 지점</span>`;
+  if (t.k === "start") return `<span class="no">START</span><span class="nm">출발</span>`;
   if (t.k === "goal") return `<span class="no">GOAL</span><span class="nm">${esc(B.until ? "기한: " + B.until : "작전 성공")}</span>`;
   if (t.k === "chance") return `<span class="no">찬스</span><span class="nm">비상 대책 ${t.c + 1}</span>`;
   if (t.k === "trap") return `<span class="no">함정</span><span class="nm">절대 하지 말 것</span>`;
   const s = B.steps[t.s]; return `<span class="no">${t.s + 1}</span><span class="nm">${esc(s ? s.name || (t.s + 1) + "단계" : "기록 없음")}</span>`;
 }
 function paintTokens() { const d = $("#plTok .disc"); if (d) d.textContent = OC.NPC().slice(0, 3); const h = $("#plHaru"); if (h) h.textContent = OC.PC().slice(0, 3); }
+/* token sits on the tile's lower-right corner so the tile label stays readable */
+function spot(i) { const b = $("#plBoard"), t = b.querySelector(`.pl-tile[data-i="${i}"]`); const br = b.getBoundingClientRect(), tr = t.getBoundingClientRect(); return [tr.right - br.left - 26, tr.bottom - br.top - 4]; }
 function center(i) { const b = $("#plBoard"), t = b.querySelector(`.pl-tile[data-i="${i}"]`); const br = b.getBoundingClientRect(), tr = t.getBoundingClientRect(); return [tr.left - br.left + tr.width / 2, tr.top - br.top + tr.height / 2]; }
 function layout() {
   const b = $("#plBoard"); if (!b || !b.querySelector(".pl-tile")) return; const svg = $("#plRoad"); const w = b.clientWidth, h = b.clientHeight;
@@ -182,9 +184,9 @@ function layout() {
   const sw = Math.max(28, Math.min(64, w / 14));
   svg.innerHTML = `<path d="${d}" fill="none" stroke="#2f353e" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e8e2d2" stroke-opacity=".5" stroke-width="2" stroke-dasharray="10 12" stroke-linejoin="round"/>` +
     [[.2, .9], [.55, .55], [.85, .25]].map(([x, y]) => `<ellipse cx="${x * w}" cy="${y * h}" rx="${w / 14}" ry="${w / 48}" fill="#a0afbe" opacity=".2"/>`).join("");
-  placeTok(); const g = center(8), hr = $("#plHaru"); hr.style.left = g[0] + "px"; hr.style.top = (g[1] - 6) + "px";
+  placeTok(); const bb = $("#plBoard").getBoundingClientRect(), gr = $("#plBoard").querySelector('.pl-tile[data-i="8"]').getBoundingClientRect(), hr = $("#plHaru"); hr.style.left = (gr.right - bb.left - 46) + "px"; hr.style.top = (gr.top - bb.top + 40) + "px";
 }
-function placeTok() { const t = $("#plTok"); const [x, y] = center(pos); t.style.left = x + "px"; t.style.top = y + "px"; }
+function placeTok() { const t = $("#plTok"); const [x, y] = spot(pos); t.style.left = x + "px"; t.style.top = y + "px"; }
 function go(i, quiet) {
   pos = Math.max(0, Math.min(TILES.length - 1, i)); done.add(pos); flipped = false;
   root.querySelectorAll(".pl-tile").forEach(t => { const k = +t.dataset.i; t.setAttribute("aria-current", k === pos); t.classList.toggle("done", done.has(k) && k !== pos); });

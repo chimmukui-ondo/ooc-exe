@@ -3,6 +3,7 @@
 const APPS = window.APPS = window.APPS || {};
 const esc = OC.esc;
 const DAYS = ["월","화","수","목","금","토","일"];
+const dayOf = d => { const m = String(d || "").match(/([월화수목금토일])요일/) || String(d || "").match(/^\s*([월화수목금토일])/); return m ? m[1] : ""; };
 const KIND = k => /악몽/.test(k) ? "bad" : /비밀/.test(k) ? "secret" : /다정/.test(k) ? "warm" : /이상/.test(k) ? "odd" : "daily";
 const KN = { bad:"악몽", secret:"비밀", warm:"다정", odd:"이상한", daily:"일상" };
 const KC = { bad:"#d29597", secret:"#b9b0d8", warm:"#e7c99f", odd:"#a9cbc9", daily:"#ece3c8" };
@@ -202,7 +203,7 @@ function buildSky() {
   const pts = L.map((d, i) => POS[i % POS.length]);
   const path = pts.map((p, i) => (i ? "L" : "M") + p.join(" ")).join(" ") + (pts.length > 2 ? " Z" : "");
   const stars = L.map((d, i) => { const [x, y] = pts[i], c = KC[d.kind], r = d.kind === "bad" ? 15 : 13 + (i === 0 ? 3 : 0);
-    const day = (d.day.match(/[월화수목금토일]/) || [""])[0];
+    const day = dayOf(d.day);
     return `<g class="dr-star ${d.kind}" data-i="${i}" tabindex="0" role="button" aria-label="${esc((day ? day + "요일 " : "") + KN[d.kind] + " 꿈 " + d.title)}" transform="translate(${x} ${y})">
       <circle r="${r * 2.6}" fill="${c}" opacity=".16" filter="url(#drBlur)"/>
       <circle class="ring" r="${r * 1.9}" stroke="${c}"/>
@@ -248,7 +249,7 @@ function moonIcon(i, has, c) { const off = [-14, -9, -4, 0, 5, 10, 15][i]; retur
 function erased(t) { return esc(t).replace(/~~(.+?)~~/g, '<span class="er" title="지운 흔적">$1</span>'); }
 function renderPanel(flip) {
   const d = L[cur]; if (!d) return; const P = $("#drPanel");
-  const byDay = DAYS.map(dd => L.findIndex(x => x.day.includes(dd)));
+  const byDay = DAYS.map(dd => L.findIndex(x => dayOf(x.day) === dd));
   const locked = d.kind === "secret" && !cleared.has(d.n);
   const pcN = OC.PC(); const appear = R && R.appear ? OC.num(R.appear, 0) : L.filter(x => x.who.includes(pcN) || x.body.includes(pcN)).length;
   const bad = R && R.bad ? OC.num(R.bad, 0) : L.filter(x => x.kind === "bad").length;
