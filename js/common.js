@@ -134,6 +134,30 @@ OC.sfx = (kind) => {
   } catch(e) {}
 };
 
+/* ---------- one-box intake: paste anything, the app sorts it ---------- */
+OC.readClip = async () => { try { const t = await navigator.clipboard.readText(); return t || ""; } catch(e) { return null; } };
+/* ta: textarea, absorb(text) -> handled? ; clipBtn: optional button that reads the clipboard */
+OC.intake = (ta, absorb, clipBtn, theme) => {
+  let t0 = 0;
+  const run = () => { const v = ta.value; if (!v.trim()) return; if (absorb(v)) ta.value = ""; };
+  ta.addEventListener("paste", () => setTimeout(run, 0));
+  ta.addEventListener("input", () => { clearTimeout(t0); t0 = setTimeout(run, 900); });
+  ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); } });
+  if (clipBtn) clipBtn.addEventListener("click", async () => {
+    const t = await OC.readClip();
+    if (t === null) { ta.focus(); OC.toast("클립보드를 읽을 수 없어서 칸을 열어 뒀어요. 길게 눌러 붙여넣기 하세요", theme); return; }
+    if (!t.trim()) { OC.toast("클립보드가 비어 있어요", theme); return; }
+    ta.value = t; run();
+  });
+};
+/* merge a continuation ("이어서") into an earlier answer when the new part only adds missing items */
+OC.merge = (oldRaw, newRaw, parse, keyOf, full) => {
+  if (!oldRaw) return newRaw;
+  const a = parse(oldRaw), b = parse(newRaw);
+  if (a.length && a.length < full && b.length && b.every(x => !a.some(y => keyOf(y) === keyOf(x)))) return oldRaw + "\n\n" + newRaw;
+  return newRaw;
+};
+
 /* ---------- type-out helper ---------- */
 OC.typeOut = (el, text, cps = 60, done) => {
   if (el._typer) cancelAnimationFrame(el._typer);

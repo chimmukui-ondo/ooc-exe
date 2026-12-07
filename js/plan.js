@@ -78,12 +78,18 @@ function init(el) {
   <section class="pl-brief" id="plBrief">
     <div class="pl-pitch"><small>OPERATION BOARD · 유혹 계획서</small><h1>비 오는 거리,<br>작전 개시</h1><p>NPC가 몰래 세운 작전을 보드게임으로 펼쳐요. 우산 든 말이 칸을 따라 움직이고, 마지막엔 주사위로 성공 여부를 굴려 봐요.</p>
       <div class="pl-mini">${miniSvg()}</div></div>
-    <div class="pl-folder"><span class="tab">BRIEFING No.07</span><span class="stamp">대외비</span>
-      <div class="pl-agents"><label><span>요원 · NPC</span><input id="plNpc" placeholder="캐릭터" autocomplete="off"></label><label><span>대상 · PC</span><input id="plPc" placeholder="유저" autocomplete="off"></label></div>
-      <div class="pl-card" id="plC1"><div class="hd"><div><h3>01 · 정찰 자료</h3><p>작전명 · 대상 분석 · 나의 무기 · 나의 약점</p></div><span class="badge" id="plB1">대기</span></div>
-        <div class="row"><button class="pl-btn" data-a="copy1">OOC ① 복사</button><button class="pl-btn ghost" data-a="paste1">답 넣기</button></div><div class="st" id="plS1"></div><button class="pl-link" data-a="view1">OOC 내용 보기</button></div>
-      <div class="pl-card" id="plC2"><div class="hd"><div><h3>02 · 작전 수립</h3><p>4단계 · 비상 대책 · 금지 사항 · 성공 확률 (같은 채팅에 이어서)</p></div><span class="badge" id="plB2">대기</span></div>
-        <div class="row"><button class="pl-btn" data-a="copy2">OOC ② 복사</button><button class="pl-btn ghost" data-a="paste2">답 넣기</button></div><div class="st" id="plS2"></div><button class="pl-link" data-a="view2">OOC 내용 보기</button></div>
+    <div class="pl-radio">
+      <div class="pl-ids"><label><span>요원 · NPC</span><input id="plNpc" placeholder="캐릭터" autocomplete="off"></label><label><span>대상 · PC</span><input id="plPc" placeholder="유저" autocomplete="off"></label></div>
+      <p class="pl-step"><b>01</b>발신 · 전문을 눌러 OOC를 복사하고 롤플 채팅에 보내세요</p>
+      <div class="pl-wires">
+        <button class="pl-wire" data-a="copy1"><span class="no pl-mono">전문 01</span><b>정찰 지령</b><small>작전명 · 대상 분석 · 나의 무기 · 나의 약점</small><em id="plK1">수신 대기</em></button>
+        <button class="pl-wire" data-a="copy2"><span class="no pl-mono">전문 02</span><b>작전 지령</b><small>4단계 · 비상 대책 · 금지 · 성공 확률 (같은 채팅에 이어서)</small><em id="plK2">수신 대기</em></button>
+      </div>
+      <details class="pl-cipher"><summary>전문 원문(OOC) 펼쳐 보기</summary><div class="tabs"><button class="pl-tab" data-a="lyr1" aria-pressed="true">01</button><button class="pl-tab" data-a="lyr2" aria-pressed="false">02</button></div><pre id="plLyr"></pre></details>
+      <p class="pl-step"><b>02</b>수신 · 받은 답을 텔레타이프에 넣으세요</p>
+      <div class="pl-tty"><textarea id="plIn" spellcheck="false" placeholder="채팅에서 받은 답을 통째로 붙여 넣으세요. 정찰이든 작전이든, 둘을 한꺼번에 붙여도 알아서 분류해요."></textarea>
+        <div class="row"><button class="pl-btn lghost sm" id="plClip">클립보드에서 수신</button><button class="pl-btn lghost sm" data-a="clear">수신함 비우기</button></div></div>
+      <div class="pl-lamps" id="plLamps" aria-live="polite"></div>
       <button class="pl-btn red pl-go" data-a="go" id="plGo">작전 개시</button>
       <div style="text-align:center"><button class="pl-link" data-a="demo">예시 작전으로 보기</button></div>
     </div>
@@ -96,6 +102,7 @@ function init(el) {
   </section>
   <div class="pl-end" id="plEnd" hidden></div>`;
   OC.bindNames($("#plPc"), $("#plNpc"));
+  OC.intake($("#plIn"), absorb, $("#plClip"), "plan");
   OC.onNames(() => { if (!$("#plGame").hidden) { paintTokens(); renderSide(); } });
   el.addEventListener("click", onClick);
   el.addEventListener("keydown", e => { if ($("#plGame").hidden || e.target.matches("input,textarea")) return; if (e.key === "ArrowRight") move(1); else if (e.key === "ArrowLeft") move(-1); else if (e.key === "Escape") $("#plEnd").hidden = true; });
@@ -107,21 +114,32 @@ function leave() { stopRain(); }
 function paintMute() { $('[data-a="mute"]').textContent = OC.muted ? "♪ 소리 꺼짐" : "♪ 소리 켜짐"; }
 function miniSvg() { return `<svg viewBox="0 0 400 170" aria-hidden="true"><rect width="400" height="170" fill="#4a525d"/>${[[20,20,80,50],[120,10,90,40],[300,30,80,60]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#5c6571"/>`).join("")}<path d="M30 140 H330 V95 H200" fill="none" stroke="#2f353e" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 140 H330 V95 H200" fill="none" stroke="#e8e2d2" stroke-opacity=".5" stroke-width="2" stroke-dasharray="8 9"/>${[[30,140,"#d8d2c5"],[105,140,"#f0eadf"],[180,140,"#cdbd8d"],[255,140,"#f0eadf"],[330,140,"#8f8a88"],[330,95,"#f0eadf"],[265,95,"#cdbd8d"],[200,95,"#a3b9a7"]].map(([x,y,c])=>`<rect x="${x-16}" y="${y-12}" width="32" height="24" rx="5" fill="${c}"/>`).join("")}<circle cx="105" cy="122" r="9" fill="#7a7494" stroke="#fff" stroke-width="2"/><path d="M92 112a13 13 0 0 1 26 0z" fill="#b06a62"/></svg>`; }
 function persist() { if (!S.demo) OC.save("plan", { raw1:S.raw1, raw2:S.raw2 }); }
+let lyr = 1;
 function paintBrief() {
-  const a = S.raw1 ? check1(S.raw1) : null, b = S.raw2 ? check2(S.raw2) : null; const okA = !!(S.raw1 && parse1(S.raw1)), okB = !!(S.raw2 && parse2(S.raw2) && parse2(S.raw2).steps.length);
-  $("#plC1").classList.toggle("ok", okA); $("#plC2").classList.toggle("ok", okB); $("#plB1").textContent = okA ? "입수" : "대기"; $("#plB2").textContent = okB ? "입수" : "대기";
-  const s1 = $("#plS1"), s2 = $("#plS2"); s1.textContent = a ? a.msg : ""; s1.className = "st " + (a ? (a.ok ? "good" : "warn") : ""); s2.textContent = b ? b.msg : "작전 단계가 있어야 보드를 펼칠 수 있어요"; s2.className = "st " + (b ? (b.ok ? "good" : "warn") : "");
-  $('[data-a="paste1"]').textContent = S.raw1 ? "다시 넣기" : "답 넣기"; $('[data-a="paste2"]').textContent = S.raw2 ? "다시 넣기" : "답 넣기";
-  $("#plGo").disabled = !okB;
+  const A1 = S.raw1 ? parse1(S.raw1) : null, B1 = S.raw2 ? parse2(S.raw2) : null; const st = B1 ? B1.steps.map(x => x.n) : [];
+  $("#plK1").textContent = A1 ? "수신 완료" : "수신 대기"; $("#plK1").classList.toggle("on", !!A1);
+  $("#plK2").textContent = B1 && st.length ? (st.length >= 4 ? "수신 완료" : `${st.length}/4단계`) : "수신 대기"; $("#plK2").classList.toggle("on", !!(B1 && st.length));
+  const lamp = (on, t) => `<span class="lp ${on ? "on" : ""}"><i></i>${t}</span>`;
+  $("#plLamps").innerHTML = lamp(!!A1, "정찰") + `<span class="sep"></span>` + [1,2,3,4].map(i => lamp(st.includes(i), i + "단계")).join("") + lamp(!!(B1 && (B1.excuse.length || B1.end)), "마무리");
+  $("#plGo").disabled = !(B1 && st.length);
+  const L = $("#plLyr"); if (L) L.textContent = OC.fill(part(lyr).b);
+}
+function absorb(text) {
+  const A1 = parse1(text), B1 = parse2(text), said = [];
+  if (A1) { S.raw1 = text; said.push("정찰 자료"); }
+  if (B1 && (B1.steps.length || B1.excuse.length)) { S.raw2 = OC.merge(S.raw2, text, t => { const r = parse2(t); return r ? r.steps : []; }, x => x.n, 4); const n = parse2(S.raw2).steps.length; said.push(`작전 ${n}/4단계`); }
+  if (!said.length) { OC.toast("전문 형식을 못 알아봤어요. [정찰]이나 [1단계] 머리말이 있는지 봐 주세요", "plan"); return false; }
+  S.demo = false; persist(); OC.sfx("flip"); paintBrief(); OC.toast(said.join(" · ") + " 수신", "plan");
+  const l = $("#plLamps"); l.classList.remove("ping"); void l.offsetWidth; l.classList.add("ping");
+  return true;
 }
 async function onClick(e) {
   const b = e.target.closest("[data-a]"); if (!b || !root.contains(b)) return; const a = b.dataset.a;
   if (a === "home") OC.home();
   else if (a === "mute") { OC.setMuted(!OC.muted); paintMute(); OC.sfx("step"); }
-  else if (a === "copy1" || a === "copy2") { const n = +a.slice(-1); const ok = await OC.copy(OC.fill(part(n).b)); OC.sfx("flip"); OC.toast(ok ? `OOC ${n === 1 ? "①" : "②"} 복사 완료. 채팅에 보내 주세요` : "복사가 막혔어요. OOC 내용 보기에서 길게 눌러 복사하세요", "plan"); }
-  else if (a === "view1" || a === "view2") { const n = +a.slice(-1); OC.dialog({ theme:"plan", title:`OOC ${n === 1 ? "①" : "②"} · ${part(n).label}`, value:OC.fill(part(n).b), readonly:true }); }
-  else if (a === "paste1") OC.dialog({ theme:"plan", title:"01 · 정찰 자료 답 넣기", hint:"OOC ①을 보내고 받은 답을 통째로 붙여 넣으세요.", value:S.raw1, check:check1, onOk: t => { S.demo = false; S.raw1 = t; persist(); paintBrief(); OC.sfx("flip"); } });
-  else if (a === "paste2") OC.dialog({ theme:"plan", title:"02 · 작전 수립 답 넣기", hint:"OOC ②를 같은 채팅에 보내고 받은 답을 붙여 넣으세요.", value:S.raw2, check:check2, onOk: t => { S.demo = false; S.raw2 = t; persist(); paintBrief(); OC.sfx("flip"); } });
+  else if (a === "copy1" || a === "copy2") { const n = +a.slice(-1); const ok = await OC.copy(OC.fill(part(n).b)); OC.sfx("flip"); b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent"); OC.toast(ok ? `전문 0${n} 복사 완료. 채팅에 송신해 주세요` : "복사가 막혔어요. '전문 원문 펼쳐 보기'에서 길게 눌러 복사하세요", "plan"); }
+  else if (a === "lyr1" || a === "lyr2") { lyr = +a.slice(-1); root.querySelectorAll('[data-a^="lyr"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.a === a)); paintBrief(); }
+  else if (a === "clear") { S.raw1 = ""; S.raw2 = ""; persist(); paintBrief(); OC.toast("수신함을 비웠어요", "plan"); }
   else if (a === "go") { S.demo = false; start(S.raw1, S.raw2); }
   else if (a === "demo") { S.demo = true; start(OC.fill(SAMPLE1), OC.fill(SAMPLE2)); OC.toast("예시 작전으로 보는 중이에요", "plan"); }
   else if (a === "tobrief") { $("#plGame").hidden = true; $("#plBrief").hidden = false; $('[data-a="tobrief"]').hidden = true; $("#plEnd").hidden = true; paintBrief(); root.scrollTop = 0; }

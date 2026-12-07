@@ -90,14 +90,18 @@ function init(el) {
     <div class="dr-room" id="drRoom">${roomSvg()}</div>
     <div class="dr-intro">
       <h1>잠들기 전</h1>
-      <p>꿈 일기 · ${'NPC'.replace('NPC','')}일주일 동안 꾼 꿈을 별로 띄워 밤하늘에 이어 봐요.</p>
-      <div class="dr-check">
-        <div class="dr-item" id="drI0"><span class="dr-box">✓</span><div><h3>베개 정리</h3><p>누구의 꿈인지 정해요</p></div>
-          <div class="body"><div class="dr-names"><label>NPC · 꿈꾸는 사람<input id="drNpc" placeholder="캐릭터" autocomplete="off"></label><label>PC<input id="drPc" placeholder="유저" autocomplete="off"></label></div></div></div>
-        <div class="dr-item" id="drI1"><span class="dr-box"></span><div><h3>꿈 수집 · OOC ①</h3><p>꿈 다섯 편 · 날짜 · 종류 · 등장인물 · 해몽</p></div>
-          <div class="body"><div class="dr-row"><button class="dr-btn" data-a="copy1">OOC ① 복사</button><button class="dr-btn ghost" data-a="paste1">답 넣기</button></div><div class="dr-st" id="drS1"></div><button class="dr-link" data-a="view1">OOC 내용 보기</button></div></div>
-        <div class="dr-item" id="drI2"><span class="dr-box"></span><div><h3>일주일 정산 · OOC ②</h3><p>통계 · 연필 메모 · 다음 날 아침 (같은 채팅에 이어서)</p></div>
-          <div class="body"><div class="dr-row"><button class="dr-btn" data-a="copy2">OOC ② 복사</button><button class="dr-btn ghost" data-a="paste2">답 넣기</button></div><div class="dr-st" id="drS2"></div><button class="dr-link" data-a="view2">OOC 내용 보기</button></div></div>
+      <div class="dr-note">
+        <p class="dr-sent">오늘 밤 꿈을 꾸는 사람은 <input class="ink" id="drNpc" placeholder="캐릭터" aria-label="NPC 이름" autocomplete="off">, 곁에 있는 사람은 <input class="ink" id="drPc" placeholder="유저" aria-label="PC 이름" autocomplete="off">.</p>
+        <p class="dr-step"><b>1</b>자장가 카드를 눌러 OOC를 복사하고 롤플 채팅에 들려주세요</p>
+        <div class="dr-lull">
+          <button class="dr-card" data-a="copy1"><span class="mn" id="drM1"></span><span><b>자장가 ① · 꿈 수집</b><small>꿈 다섯 편을 받아 와요</small></span><em id="drK1">대기</em></button>
+          <button class="dr-card" data-a="copy2"><span class="mn" id="drM2"></span><span><b>자장가 ② · 일주일 정산</b><small>메모와 다음 날 아침 (같은 채팅에 이어서)</small></span><em id="drK2">선택</em></button>
+        </div>
+        <details class="dr-lyr"><summary>자장가 가사(OOC) 읽어 보기</summary><div class="tabs"><button class="dr-tab" data-a="lyr1" aria-pressed="true">①</button><button class="dr-tab" data-a="lyr2" aria-pressed="false">②</button></div><pre id="drLyr"></pre></details>
+        <p class="dr-step"><b>2</b>받은 꿈 일기를 베개 밑에 넣어 주세요</p>
+        <div class="dr-pillow"><textarea id="drIn" spellcheck="false" placeholder="받은 답을 통째로 여기에 붙여 넣으면 꿈이 하나씩 병에 담겨요. ①이든 ②든, 둘을 한꺼번에 붙여도 알아서 나눠 담아요."></textarea>
+          <div class="row"><button class="dr-btn ghost sm" id="drClip">클립보드에서 바로 넣기</button><button class="dr-btn ghost sm" data-a="clear">베개 비우기</button></div></div>
+        <div class="dr-cnt" id="drCnt" aria-live="polite"></div>
       </div>
       <button class="dr-btn dr-go" data-a="sleep" id="drGo">불 끄고 잠들기</button>
       <div class="dr-sub"><button class="dr-link" data-a="demo">예시 꿈으로 보기</button></div>
@@ -109,6 +113,7 @@ function init(el) {
   </section>
   <div class="dr-fade" id="drFade"></div></div>`;
   OC.bindNames($("#drPc"), $("#drNpc"));
+  OC.intake($("#drIn"), absorb, $("#drClip"), "dream");
   OC.onNames(() => { if (!$("#drSkyWrap").hidden) { $("#drTitle").textContent = `${OC.NPC()}의 일주일 밤하늘`; } });
   el.addEventListener("click", onClick);
   el.addEventListener("keydown", e => {
@@ -136,24 +141,34 @@ function roomSvg() {
   </svg>`;
 }
 function persist() { if (!S.demo) OC.save("dream", { raw1:S.raw1, raw2:S.raw2 }); }
+let lyr = 1;
+const moonSvg = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="${f ? "#ddd3b1" : "none"}" stroke="#ddd3b1" stroke-width="1.5"/>${f ? "" : `<path d="M12 3a9 9 0 0 1 0 18" fill="#ddd3b1" opacity=".35"/>`}</svg>`;
 function paintBed() {
-  const n = S.raw1 ? parse1(S.raw1).length : 0; const c1 = S.raw1 ? check1(S.raw1) : null, c2 = S.raw2 ? check2(S.raw2) : null;
-  $("#drI1").classList.toggle("done", n > 0); $("#drI2").classList.toggle("done", !!(S.raw2 && parse2(S.raw2))); $("#drI0").classList.add("done");
-  $("#drI1 .dr-box").textContent = n ? "✓" : ""; $("#drI2 .dr-box").textContent = S.raw2 && parse2(S.raw2) ? "✓" : "";
-  const s1 = $("#drS1"), s2 = $("#drS2"); s1.textContent = c1 ? c1.msg : ""; s1.className = "dr-st " + (c1 ? (c1.ok ? "good" : "warn") : "");
-  s2.textContent = c2 ? c2.msg : "선택 · 넣으면 메모와 다음 날 아침이 열려요"; s2.className = "dr-st " + (c2 ? (c2.ok ? "good" : "warn") : "");
-  $('[data-a="paste1"]').textContent = n ? "다시 넣기" : "답 넣기"; $('[data-a="paste2"]').textContent = S.raw2 ? "다시 넣기" : "답 넣기";
-  $("#drGo").disabled = !n;
-  $(".dr-intro p").textContent = `꿈 일기 · ${OC.NPC()}이(가) 일주일 동안 꾼 꿈을 별로 띄워 밤하늘에 이어 봐요.`;
+  const L1 = S.raw1 ? parse1(S.raw1) : [], r = S.raw2 ? parse2(S.raw2) : null;
+  $("#drM1").innerHTML = moonSvg(L1.length > 0); $("#drM2").innerHTML = moonSvg(!!r);
+  $("#drK1").textContent = L1.length ? `${L1.length}편 담김` : "대기"; $("#drK1").classList.toggle("on", L1.length > 0);
+  $("#drK2").textContent = r ? "정산 완료" : "선택"; $("#drK2").classList.toggle("on", !!r);
+  const n = Math.max(5, L1.length);
+  $("#drCnt").innerHTML = `<span>꿈 병</span>${Array.from({ length: n }, (_, i) => { const d = L1[i]; return `<i class="${d ? "on " + d.kind : ""}" title="${d ? esc(d.title) : "빈 병"}"></i>`; }).join("")}<span>정산</span><i class="m ${r ? "on" : ""}"></i>`;
+  $("#drGo").disabled = !L1.length;
+  const L = $("#drLyr"); if (L) L.textContent = OC.fill(part(lyr).b);
+}
+function absorb(text) {
+  const L1 = parse1(text), r = parse2(text), said = [];
+  if (L1.length) { S.raw1 = OC.merge(S.raw1, text, parse1, d => d.n, 5); said.push(`꿈 ${parse1(S.raw1).length}편`); }
+  if (r) { S.raw2 = text; said.push("일주일 정산"); }
+  if (!said.length) { OC.toast("꿈 일기 형식을 못 알아봤어요. [꿈1]이나 [정산] 머리말이 있는지 봐 주세요", "dream"); return false; }
+  S.demo = false; persist(); OC.sfx("star"); paintBed(); OC.toast(said.join(" · ") + "을(를) 베개 밑에 넣었어요", "dream");
+  if (!$("#drSkyWrap").hidden && r) { R = parse2(S.raw2); renderPanel(); }
+  return true;
 }
 async function onClick(e) {
   const b = e.target.closest("[data-a]"); if (!b || !root.contains(b)) return; const a = b.dataset.a;
   if (a === "home") OC.home();
   else if (a === "mute") { OC.setMuted(!OC.muted); paintMute(); OC.sfx("chime"); }
-  else if (a === "copy1" || a === "copy2") { const n = +a.slice(-1); const ok = await OC.copy(OC.fill(part(n).b)); OC.sfx("chime"); OC.toast(ok ? `OOC ${n === 1 ? "①" : "②"}을 복사했어요. 채팅에 보내 주세요` : "복사가 막혔어요. OOC 내용 보기에서 길게 눌러 복사하세요", "dream"); }
-  else if (a === "view1" || a === "view2") { const n = +a.slice(-1); OC.dialog({ theme:"dream", title:`OOC ${n === 1 ? "①" : "②"} · ${part(n).label}`, value:OC.fill(part(n).b), readonly:true }); }
-  else if (a === "paste1") OC.dialog({ theme:"dream", title:"꿈 수집 · 답 넣기", hint:"OOC ①을 보내고 받은 꿈 일기를 통째로 붙여 넣으세요.", value:S.raw1, check:check1, onOk: t => { S.demo = false; S.raw1 = t; persist(); paintBed(); } });
-  else if (a === "paste2") OC.dialog({ theme:"dream", title:"일주일 정산 · 답 넣기", hint:"OOC ②를 같은 채팅에 보내고 받은 답을 붙여 넣으세요.", value:S.raw2, check:check2, onOk: t => { S.demo = false; S.raw2 = t; persist(); paintBed(); if (!$("#drSkyWrap").hidden) { R = parse2(t); renderPanel(); } } });
+  else if (a === "copy1" || a === "copy2") { const n = +a.slice(-1); const ok = await OC.copy(OC.fill(part(n).b)); OC.sfx("chime"); b.classList.remove("hum"); void b.offsetWidth; b.classList.add("hum"); OC.toast(ok ? `자장가 ${n === 1 ? "①" : "②"}을 복사했어요. 채팅에 보내 주세요` : "복사가 막혔어요. '가사 읽어 보기'에서 길게 눌러 복사하세요", "dream"); }
+  else if (a === "lyr1" || a === "lyr2") { lyr = +a.slice(-1); root.querySelectorAll('[data-a^="lyr"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.a === a)); paintBed(); }
+  else if (a === "clear") { S.raw1 = ""; S.raw2 = ""; persist(); paintBed(); OC.toast("베개 밑을 비웠어요", "dream"); }
   else if (a === "sleep") { S.demo = false; sleep(S.raw1, S.raw2); }
   else if (a === "demo") { S.demo = true; sleep(OC.fill(SAMPLE1), OC.fill(SAMPLE2)); OC.toast("예시 꿈으로 보는 중이에요", "dream"); }
   else if (a === "tobed") toBed();

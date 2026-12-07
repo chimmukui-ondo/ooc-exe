@@ -114,24 +114,26 @@ function init(el) {
   root = el; const saved = OC.load("aegyo", {}); S.raw1 = saved.raw1 || ""; S.raw2 = saved.raw2 || "";
   el.innerHTML = `<div class="ag">
   <header class="ag-top"><button class="ag-chip" data-a="home">← OOC.EXE</button><span class="sp"></span><button class="ag-chip" data-a="mute" aria-pressed="false">♪ 소리</button><button class="ag-chip" data-a="totitle" hidden>⏏ 입력 화면</button></header>
-  <section class="ag-title" id="agTitle">
-    <div><div class="ag-cab"><div class="ag-screen">
-      <h1 class="ag-logo px">AEGYO<span>FIGHTER</span></h1>
-      <p class="ag-sub">애교 테스트 · 미션 8스테이지 대전</p>
-      <div class="ag-vs"><div class="who"><div class="mochi bob" id="agT1"></div><b id="agTn1"></b></div><div class="vs">VS</div><div class="who"><div class="mochi bob" id="agT2" style="animation-delay:.3s"></div><b>위원회</b></div></div>
-      <div class="ag-press">PRESS START</div>
-    </div><div class="ag-cab-base"><span class="stick"></span><i></i><i></i><i></i></div></div></div>
-    <div class="ag-ctrl">
-      <p class="ag-h">PLAYER SELECT</p>
-      <div class="ag-players"><div class="ag-pl"><label for="agNpc">1P · NPC</label><input id="agNpc" placeholder="캐릭터" autocomplete="off"></div><div class="ag-pl"><label for="agPc">2P · PC</label><input id="agPc" placeholder="유저" autocomplete="off"></div></div>
-      <div class="ag-coin" id="agC1"><span class="cn">COIN 1</span><h3>미션 테이프</h3><span class="slot"><i></i></span><p>미션 8개의 결과 · 행동 · 대사 · 반응 · 수치심 · 속마음</p>
-        <div class="row"><button class="ag-btn dark" data-a="copy1">OOC ① 복사</button><button class="ag-btn" data-a="paste1">답 넣기</button></div><div class="st" id="agS1"></div><div class="links"><button class="ag-link" data-a="view1">OOC 내용 보기</button></div></div>
-      <div class="ag-coin" id="agC2"><span class="cn">COIN 2</span><h3>결과 보고</h3><span class="slot"><i></i></span><p>총점 · 등급 · 소감문 · 마지막 한마디 (①을 보낸 같은 채팅에 이어서)</p>
-        <div class="row"><button class="ag-btn dark" data-a="copy2">OOC ② 복사</button><button class="ag-btn" data-a="paste2">답 넣기</button></div><div class="st" id="agS2"></div><div class="links"><button class="ag-link" data-a="view2">OOC 내용 보기</button></div></div>
-      <button class="ag-btn ag-start" data-a="start" id="agStart">START</button>
-      <p class="ag-note" id="agNote">COIN 1을 넣으면 시작할 수 있어요</p>
-      <div class="ag-demo"><button class="ag-link" data-a="demo">DEMO PLAY · 예시로 보기</button></div>
+  <section class="ag-title ag-t2" id="agTitle">
+    <div class="ag-rack">
+      <p class="ag-step"><b class="px">1</b>테이프를 눌러 OOC를 복사하고 롤플 채팅에 보내세요</p>
+      <div class="ag-tapes">
+        <button class="ag-tape" data-a="copy1"><span class="shell"><span class="lbl"><b>A면 · 미션 테이프</b><small>OOC ① · 미션 8개의 결과와 수치심</small></span><span class="win"><i class="reel"></i><i class="reel"></i></span></span><span class="ok" id="agK1">대기</span></button>
+        <button class="ag-tape b" data-a="copy2"><span class="shell"><span class="lbl"><b>B면 · 결과 보고</b><small>OOC ② · 총점 · 등급 · 소감 (같은 채팅에 이어서)</small></span><span class="win"><i class="reel"></i><i class="reel"></i></span></span><span class="ok" id="agK2">대기</span></button>
+      </div>
+      <details class="ag-lyrics"><summary>테이프에 녹음된 OOC 읽어 보기</summary><div class="tabs"><button class="ag-mini" data-a="lyr1" aria-pressed="true">A면</button><button class="ag-mini" data-a="lyr2" aria-pressed="false">B면</button></div><pre id="agLyr"></pre></details>
     </div>
+    <div class="ag-cab2"><div class="ag-cab"><div class="ag-screen s2">
+      <h1 class="ag-logo px">AEGYO<span>FIGHTER</span></h1>
+      <div class="ag-vs"><div class="who"><div class="mochi bob" id="agT1"></div><input class="plate" id="agNpc" placeholder="캐릭터" aria-label="1P NPC 이름" autocomplete="off"></div><div class="vs">VS</div><div class="who"><div class="mochi bob" id="agT2" style="animation-delay:.3s"></div><span class="plate">위원회</span></div></div>
+      <div class="ag-with"><span class="px">2P</span> 함께 있는 사람 <input id="agPc" placeholder="유저" aria-label="2P PC 이름" autocomplete="off"></div>
+      <div class="ag-in"><label for="agIn"><b class="px">2</b> VIDEO IN · 받은 답 넣기</label>
+        <textarea id="agIn" spellcheck="false" placeholder="채팅에서 받은 답을 통째로 여기에 붙여 넣으세요. A면이든 B면이든, 둘을 한꺼번에 붙여도 알아서 꽂혀요."></textarea>
+        <div class="row"><button class="ag-mini" id="agClip">📋 클립보드에서 바로 넣기</button><button class="ag-mini" data-a="clear">테이프 비우기</button></div></div>
+      <div class="ag-counter" id="agCnt" aria-live="polite"></div>
+    </div>
+    <div class="ag-cab-base b2"><span class="stick"></span><button class="ag-round start" data-a="start" id="agStart"><span class="px">START</span></button><button class="ag-round demo" data-a="demo"><span class="px">FREE<br>PLAY</span></button></div></div>
+    <p class="ag-note" id="agNote"></p></div>
   </section>
   <section class="ag-fight" id="agFight" hidden>
     <div class="ag-hud">
@@ -160,6 +162,7 @@ function init(el) {
   </div>`;
   const $ = s => el.querySelector(s);
   OC.bindNames($("#agPc"), $("#agNpc"));
+  OC.intake($("#agIn"), absorb, $("#agClip"), "aegyo");
   OC.onNames(() => { paintTitle(); if (!$("#agFight").hidden) paintHud(); });
   el.addEventListener("click", onClick);
   $("#agDlg").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); advance(); } });
@@ -181,17 +184,26 @@ function enter() { paintTitle(); }
 function leave() { stopAuto(); }
 const $ = s => root.querySelector(s);
 function paintMute() { const b = $('[data-a="mute"]'); b.textContent = OC.muted ? "♪ 소리 꺼짐" : "♪ 소리 켜짐"; b.classList.toggle("on", !OC.muted); b.setAttribute("aria-pressed", String(!OC.muted)); }
+let lyr = 1;
 function paintTitle() {
   $("#agT1").innerHTML = mochi({ who:"npc", mood:"normal", blush:.3 }); $("#agT2").innerHTML = envelopeSprite();
-  $("#agTn1").textContent = OC.NPC();
-  const c1 = S.raw1 ? check1(S.raw1) : null, c2 = S.raw2 ? check2(S.raw2) : null;
-  const n1 = S.raw1 ? parse1(S.raw1).length : 0;
-  $("#agC1").classList.toggle("ok", n1 > 0); $("#agC2").classList.toggle("ok", !!(S.raw2 && parse2(S.raw2)));
-  const s1 = $("#agS1"), s2 = $("#agS2");
-  s1.textContent = c1 ? (c1.ok ? "✓ " + c1.msg : c1.msg) : ""; s1.className = "st " + (c1 ? (c1.ok ? "good" : "warn") : "");
-  s2.textContent = c2 ? (c2.ok ? "✓ " + c2.msg : c2.msg) : "선택 · 넣으면 랭크 화면이 완성돼요"; s2.className = "st " + (c2 ? (c2.ok ? "good" : "warn") : "");
-  $('[data-a="paste1"]').textContent = n1 ? "다시 넣기" : "답 넣기"; $('[data-a="paste2"]').textContent = S.raw2 ? "다시 넣기" : "답 넣기";
-  $("#agStart").disabled = !n1; $("#agNote").textContent = n1 ? (S.raw2 ? "준비 완료! START를 눌러 주세요" : "START로 시작 · COIN 2는 나중에 넣어도 돼요") : "COIN 1을 넣으면 시작할 수 있어요";
+  const ms = S.raw1 ? parse1(S.raw1) : [], r = S.raw2 ? parse2(S.raw2) : null; const have = ms.map(m => m.n);
+  $("#agK1").textContent = ms.length ? (ms.length === 8 ? "✓ 재생 가능" : `${ms.length}/8`) : "대기"; $("#agK1").classList.toggle("on", ms.length > 0);
+  $("#agK2").textContent = r ? "✓ 재생 가능" : "선택"; $("#agK2").classList.toggle("on", !!r);
+  $("#agCnt").innerHTML = `<span class="side">A</span>${[1,2,3,4,5,6,7,8].map(i => `<i class="${have.includes(i) ? "on" : ""}" title="미션 ${i}"></i>`).join("")}<span class="side">B</span><i class="b ${r ? "on" : ""}" title="결과 보고"></i>`;
+  $("#agStart").disabled = !ms.length;
+  $("#agNote").textContent = !ms.length ? "A면 답을 넣으면 START가 켜져요 · FREE PLAY는 예시로 보기" : ms.length < 8 ? `미션 ${ms.length}/8 · 잘렸다면 "이어서" 받은 나머지도 붙여 넣으면 이어져요 · 이대로도 시작 가능` : r ? "준비 완료! START를 누르세요" : "START로 시작 · B면은 나중에 넣어도 돼요";
+  const L = $("#agLyr"); if (L) L.textContent = OC.fill(part(lyr).b);
+}
+function absorb(text) {
+  const ms = parse1(text), r = parse2(text); const said = [];
+  if (ms.length) { S.raw1 = OC.merge(S.raw1, text, parse1, m => m.n, 8); said.push(`A면 미션 ${parse1(S.raw1).length}/8`); }
+  if (r) { S.raw2 = text; said.push("B면 결과 보고"); }
+  if (!said.length) { OC.toast("어느 테이프의 답인지 못 알아봤어요. [미션1]이나 [결과] 머리말이 있는지 봐 주세요", "aegyo"); OC.sfx("fail"); return false; }
+  S.demo = false; persist(); OC.sfx("coin"); paintTitle(); OC.toast(said.join(" · ") + " 인식!", "aegyo");
+  const c = $("#agCnt"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+  if (!$("#agRank").hidden) openRank();
+  return true;
 }
 function persist() { if (!S.demo) OC.save("aegyo", { raw1: S.raw1, raw2: S.raw2 }); }
 function part(n) { return window.OOC_LIST.find(o => o.app === "aegyo").parts[n - 1]; }
@@ -200,10 +212,10 @@ async function onClick(e) {
   const a = b.dataset.a;
   if (a === "home") { OC.home(); }
   else if (a === "mute") { OC.setMuted(!OC.muted); paintMute(); OC.sfx("blip"); }
-  else if (a === "copy1" || a === "copy2") { const n = a === "copy1" ? 1 : 2; const ok = await OC.copy(OC.fill(part(n).b)); OC.sfx("coin"); const c = $("#agC" + n); c.classList.remove("drop"); void c.offsetWidth; c.classList.add("drop"); OC.toast(ok ? `OOC ${n === 1 ? "①" : "②"} 복사 완료! 채팅에 보내 주세요` : "복사가 막혔어요. OOC 내용 보기에서 길게 눌러 복사하세요", "aegyo"); }
-  else if (a === "view1" || a === "view2") { const n = a === "view1" ? 1 : 2; OC.dialog({ theme:"aegyo", title:`OOC ${n === 1 ? "①" : "②"} · ${part(n).label}`, value: OC.fill(part(n).b), readonly:true }); }
-  else if (a === "paste1") { OC.dialog({ theme:"aegyo", title:"COIN 1 · 미션 테이프 답 넣기", hint:"OOC ①을 보내고 받은 답을 통째로 붙여 넣으세요. 답이 잘렸다면 이어 받은 부분까지 함께 붙여 넣어도 돼요.", value:S.raw1, check:check1, onOk: t => { S.demo = false; S.raw1 = t; persist(); OC.sfx("coin"); paintTitle(); } }); }
-  else if (a === "paste2") { OC.dialog({ theme:"aegyo", title:"COIN 2 · 결과 보고 답 넣기", hint:"OOC ②를 같은 채팅에 보내고 받은 답을 붙여 넣으세요.", value:S.raw2, check:check2, onOk: t => { S.demo = false; S.raw2 = t; persist(); OC.sfx("coin"); paintTitle(); if (!$("#agRank").hidden) openRank(); } }); }
+  else if (a === "copy1" || a === "copy2") { const n = a === "copy1" ? 1 : 2; const ok = await OC.copy(OC.fill(part(n).b)); OC.sfx("coin"); b.classList.remove("in"); void b.offsetWidth; b.classList.add("in"); OC.toast(ok ? `${n === 1 ? "A" : "B"}면 OOC를 복사했어요. 채팅에 보내 주세요` : "복사가 막혔어요. 아래 '읽어 보기'에서 길게 눌러 복사하세요", "aegyo"); }
+  else if (a === "lyr1" || a === "lyr2") { lyr = a === "lyr1" ? 1 : 2; root.querySelectorAll('[data-a^="lyr"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.a === a)); paintTitle(); }
+  else if (a === "clear") { S.raw1 = ""; S.raw2 = ""; persist(); paintTitle(); OC.toast("테이프를 비웠어요", "aegyo"); }
+  else if (a === "rpaste") { closeRank(); toTitle(); setTimeout(() => $("#agIn").focus(), 50); }
   else if (a === "start") { if (!S.raw1) return; S.demo = false; start(S.raw1, S.raw2); }
   else if (a === "demo") { S.demo = true; start(OC.fill(SAMPLE1), OC.fill(SAMPLE2)); OC.toast("DEMO PLAY · 예시 답으로 보는 중이에요", "aegyo"); }
   else if (a === "totitle") toTitle();
@@ -212,7 +224,6 @@ async function onClick(e) {
   else if (a === "skip") { stopAuto(); openRank(); }
   else if (a === "rank") { stopAuto(); openRank(); }
   else if (a === "rclose") closeRank();
-  else if (a === "rpaste") { $('[data-a="paste2"]').click(); }
   else if (a === "replay") { closeRank(); goStage(0); }
   else if (a === "rcopy") { const ok = await OC.copy(summary()); OC.toast(ok ? "결과를 글로 복사했어요" : "복사가 막혔어요", "aegyo"); }
 }
@@ -314,7 +325,7 @@ function openRank() {
       <p><span class="k">AEGYO FIGHTER</span><br>— 최종 편집본 —</p><p><span class="k">출연</span><br>${esc(OC.NPC())}</p><p><span class="k">입회</span><br>${esc(OC.PC())}</p>
       <p><span class="k">위원회 제출 소감문</span><br>${esc(R.essay || "")}</p><p><span class="k">THANK YOU FOR PLAYING</span><br>♥</p></div></div>
       ${R.last ? `<div class="ag-last"><div class="mochi bob">${mochi({ who:"npc", mood:"shy", blush:.9 })}</div><div class="bub">${esc(R.last.replace(/^["“]|["”]$/g, ""))}</div></div>` : ""}`
-    : `<div class="ag-missing"><b>COIN 2 · 결과 보고를 넣으면 랭크가 완성돼요</b><span style="font-size:13px">지금 점수는 미션 결과로 계산한 임시 점수예요.</span><button class="ag-btn dark" data-a="rpaste">결과 보고 답 넣기</button></div>`}
+    : `<div class="ag-missing"><b>B면 · 결과 보고 답을 넣으면 랭크가 완성돼요</b><span style="font-size:13px">지금 점수는 미션 결과로 계산한 임시 점수예요.</span><button class="ag-btn dark" data-a="rpaste">B면 답 넣으러 가기</button></div>`}
     <div class="ag-rbtns"><button class="ag-btn pink" data-a="rcopy">결과 글로 복사</button><button class="ag-btn" data-a="replay">처음부터 다시 보기</button><button class="ag-btn" data-a="totitle">입력 화면</button></div>
   </div>`;
   box.hidden = false; OC.sfx(g === "S" || g === "A" ? "win" : "chime");
