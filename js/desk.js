@@ -7,7 +7,7 @@ let cur = OC.load("cur", 0); if (!D[cur]) cur = 0;
 let part = 0, typer = 0;
 const APPN = { aegyo: "애교 파이터", dream: "꿈 별자리", plan: "우산 작전 보드게임" };
 OC.bindNames($("pc"), $("npc"));
-const marked = b => esc(b.replace(/\{(PC|NPC)\}/g, (m, k) => "\u0001" + (k === "PC" ? OC.PC() : OC.NPC()) + "\u0002")).replace(/\u0001/g, "<mark>").replace(/\u0002/g, "</mark>");
+const marked = b => esc(OC.fillWith(b, (n, j) => "\u0001" + n + "\u0002" + j)).replace(/\u0001/g, "<mark>").replace(/\u0002/g, "</mark>");
 const icn = o => o.app ? `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="12" fill="#2f2d2a"/><rect x="2" y="3" width="12" height="10" fill="#f3f1ec"/><rect x="2" y="3" width="12" height="2" fill="${o.c}"/><path d="M6 7h1v1h1V7h1v1h1v2H9v1H8v1H7v-1H6v-1H5V8h1z" fill="${o.c}"/></svg>`
   : o.f.endsWith(".exe") || o.f.endsWith(".sys") ? '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="12" fill="#2f2d2a"/><rect x="2" y="3" width="12" height="10" fill="#f3f1ec"/><rect x="2" y="3" width="12" height="2" fill="#545b6b"/><rect x="4" y="7" width="8" height="4" fill="#161a17"/></svg>'
   : '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 1h7v1h1v1h1v1h1v11H3z" fill="#2f2d2a"/><path d="M4 2h6v3h3v9H4z" fill="#f3f1ec"/><rect x="5" y="7" width="6" height="1" fill="#545b6b"/><rect x="5" y="9" width="6" height="1" fill="#545b6b"/><rect x="5" y="11" width="4" height="1" fill="#545b6b"/></svg>';

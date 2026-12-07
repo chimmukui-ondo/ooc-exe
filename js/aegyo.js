@@ -125,8 +125,8 @@ function init(el) {
     </div>
     <div class="ag-cab2"><div class="ag-cab"><div class="ag-screen s2">
       <h1 class="ag-logo px">AEGYO<span>FIGHTER</span></h1>
-      <div class="ag-vs"><div class="who"><div class="mochi bob" id="agT1"></div><input class="plate" id="agNpc" placeholder="캐릭터" aria-label="1P NPC 이름" autocomplete="off"></div><div class="vs">VS</div><div class="who"><div class="mochi bob" id="agT2" style="animation-delay:.3s"></div><span class="plate">위원회</span></div></div>
-      <div class="ag-with"><span class="px">2P</span> 함께 있는 사람 <input id="agPc" placeholder="유저" aria-label="2P PC 이름" autocomplete="off"></div>
+      <div class="ag-vs"><div class="who"><div class="mochi bob" id="agT1"></div><input class="plate" id="agNpc" placeholder="캐릭터" aria-label="캐릭터 이름" autocomplete="off"></div><div class="vs">VS</div><div class="who"><div class="mochi bob" id="agT2" style="animation-delay:.3s"></div><span class="plate">위원회</span></div></div>
+      <div class="ag-with"><span class="px">2P</span> 함께 있는 사람 <input id="agPc" placeholder="유저" aria-label="함께 있는 사람 이름" autocomplete="off"></div>
       <div class="ag-in"><label for="agIn"><b class="px">2</b> VIDEO IN · 받은 답 넣기</label>
         <textarea id="agIn" spellcheck="false" placeholder="채팅에서 받은 답을 통째로 여기에 붙여 넣으세요. A면이든 B면이든, 둘을 한꺼번에 붙여도 알아서 꽂혀요."></textarea>
         <div class="row"><button class="ag-mini" id="agClip">📋 클립보드에서 바로 넣기</button><button class="ag-mini" data-a="clear">테이프 비우기</button></div></div>

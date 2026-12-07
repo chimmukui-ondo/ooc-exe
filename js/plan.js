@@ -76,10 +76,10 @@ function init(el) {
   el.innerHTML = `<canvas class="pl-rain" id="plRain" aria-hidden="true"></canvas>
   <header class="pl-top"><button class="pl-chip" data-a="home">← OOC.EXE</button><span class="sp"></span><button class="pl-chip" data-a="mute"></button><button class="pl-chip" data-a="tobrief" hidden>📁 브리핑으로</button></header>
   <section class="pl-brief" id="plBrief">
-    <div class="pl-pitch"><small>OPERATION BOARD · 유혹 계획서</small><h1>비 오는 거리,<br>작전 개시</h1><p>NPC가 몰래 세운 작전을 보드게임으로 펼쳐요. 우산 든 말이 칸을 따라 움직이고, 마지막엔 주사위로 성공 여부를 굴려 봐요.</p>
+    <div class="pl-pitch"><small>OPERATION BOARD · 유혹 계획서</small><h1>비 오는 거리,<br>작전 개시</h1><p>캐릭터가 몰래 세운 작전을 보드게임으로 펼쳐요. 우산 든 말이 칸을 따라 움직이고, 마지막엔 주사위로 성공 여부를 굴려 봐요.</p>
       <div class="pl-mini">${miniSvg()}</div></div>
     <div class="pl-radio">
-      <div class="pl-ids"><label><span>요원 · NPC</span><input id="plNpc" placeholder="캐릭터" autocomplete="off"></label><label><span>대상 · PC</span><input id="plPc" placeholder="유저" autocomplete="off"></label></div>
+      <div class="pl-ids"><label><span>요원</span><input id="plNpc" placeholder="캐릭터" autocomplete="off"></label><label><span>대상</span><input id="plPc" placeholder="유저" autocomplete="off"></label></div>
       <p class="pl-step"><b>01</b>발신 · 전문을 눌러 OOC를 복사하고 롤플 채팅에 보내세요</p>
       <div class="pl-wires">
         <button class="pl-wire" data-a="copy1"><span class="no pl-mono">전문 01</span><b>정찰 지령</b><small>작전명 · 대상 분석 · 나의 무기 · 나의 약점</small><em id="plK1">수신 대기</em></button>
@@ -241,7 +241,7 @@ function showEnd(win, sum, k) {
   box.innerHTML = `<div class="pl-endbox" role="dialog" aria-modal="true" aria-label="작전 결과">
     <span class="big ${win ? "win" : ""}">${win ? "작전 성공" : "들켰다!"}</span>
     <p style="font-size:13px;color:var(--sub)">주사위 합 ${sum} · 필요 ${k} 이상 · 자체 평가 ${B.prob}%</p>
-    ${win ? `<p class="scene">비는 계획대로 내렸고, 우산은 하나였다. ${esc(OC.PC())}은(는) 아무것도 묻지 않고 우산 안으로 들어왔다. ${B.steps[3] && B.steps[3].exp ? esc(B.steps[3].exp) : ""}</p>`
+    ${win ? `<p class="scene">비는 계획대로 내렸고, 우산은 하나였다. ${esc(OC.PC() + OC.josa(OC.PC(), "은(는)"))} 아무것도 묻지 않고 우산 안으로 들어왔다. ${B.steps[3] && B.steps[3].exp ? esc(B.steps[3].exp) : ""}</p>`
     : `<p class="scene">${esc(B.end || "계획서를 들켰다.")}</p>${ex ? `<p>찬스 카드 발동 · "${esc(ex.replace(/^["“]|["”]$/g, ""))}"</p>` : ""}`}
     ${B.doodle ? `<p style="font-family:'Gowun Dodum',sans-serif;font-size:15px;color:var(--sub)">여백 낙서: ${esc(B.doodle)}</p>` : ""}
     <div class="row"><button class="pl-btn red" data-a="roll2">🎲 다시 굴리기</button><button class="pl-btn ghost" data-a="again">처음 칸부터</button><button class="pl-btn ghost" data-a="endx">닫기</button></div></div>`;

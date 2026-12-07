@@ -92,7 +92,7 @@ function init(el) {
     <div class="dr-intro">
       <h1>잠들기 전</h1>
       <div class="dr-note">
-        <p class="dr-sent">오늘 밤 꿈을 꾸는 사람은 <input class="ink" id="drNpc" placeholder="캐릭터" aria-label="NPC 이름" autocomplete="off">, 곁에 있는 사람은 <input class="ink" id="drPc" placeholder="유저" aria-label="PC 이름" autocomplete="off">.</p>
+        <p class="dr-sent">오늘 밤 꿈을 꾸는 사람은 <input class="ink" id="drNpc" placeholder="캐릭터" aria-label="꿈꾸는 사람 이름" autocomplete="off">, 곁에 있는 사람은 <input class="ink" id="drPc" placeholder="유저" aria-label="곁에 있는 사람 이름" autocomplete="off">.</p>
         <p class="dr-step"><b>1</b>자장가 카드를 눌러 OOC를 복사하고 롤플 채팅에 들려주세요</p>
         <div class="dr-lull">
           <button class="dr-card" data-a="copy1"><span class="mn" id="drM1"></span><span><b>자장가 ① · 꿈 수집</b><small>꿈 다섯 편을 받아 와요</small></span><em id="drK1">대기</em></button>
@@ -159,7 +159,7 @@ function absorb(text) {
   if (L1.length) { S.raw1 = OC.merge(S.raw1, text, parse1, d => d.n, 5); said.push(`꿈 ${parse1(S.raw1).length}편`); }
   if (r) { S.raw2 = text; said.push("일주일 정산"); }
   if (!said.length) { OC.toast("꿈 일기 형식을 못 알아봤어요. [꿈1]이나 [정산] 머리말이 있는지 봐 주세요", "dream"); return false; }
-  S.demo = false; persist(); OC.sfx("star"); paintBed(); OC.toast(said.join(" · ") + "을(를) 베개 밑에 넣었어요", "dream");
+  S.demo = false; persist(); OC.sfx("star"); paintBed(); OC.toast(said.join(" · ") + OC.josa(said[said.length - 1] || "", "을(를)") + " 베개 밑에 넣었어요", "dream");
   if (!$("#drSkyWrap").hidden && r) { R = parse2(S.raw2); renderPanel(); }
   return true;
 }

@@ -20,7 +20,25 @@ OC.PC = () => (names.pc || "").trim() || "유저";
 OC.NPC = () => (names.npc || "").trim() || "캐릭터";
 OC.setNames = (pc, npc, from) => { names = { pc: pc ?? names.pc, npc: npc ?? names.npc }; OC.save("names", names); nameListeners.forEach(f => f(from)); };
 OC.onNames = f => nameListeners.add(f);
-OC.fill = t => String(t).replace(/\{PC\}/g, OC.PC()).replace(/\{NPC\}/g, OC.NPC());
+/* 이름 끝 글자의 받침을 보고 조사를 고른다. 판단 불가(영문 등)면 "이(가)" 형태 그대로 둔다. */
+const JOSA = { "이(가)": ["이", "가"], "은(는)": ["은", "는"], "을(를)": ["을", "를"], "과(와)": ["과", "와"], "와(과)": ["과", "와"], "(으)로": ["으로", "로"], "(이)여": ["이여", "여"], "(이)랑": ["이랑", "랑"], "(이)나": ["이나", "나"] };
+const DIG = { 0: 1, 1: 2, 2: 0, 3: 1, 4: 0, 5: 0, 6: 1, 7: 2, 8: 2, 9: 0 };
+OC.batchim = name => {
+  const s = String(name).replace(/[\s"'”’」』)\]>.,!?~…]+$/u, ""); const ch = s.slice(-1); if (!ch) return null;
+  const c = ch.charCodeAt(0);
+  if (c >= 0xAC00 && c <= 0xD7A3) { const j = (c - 0xAC00) % 28; return j === 0 ? 0 : j === 8 ? 2 : 1; } /* 0 없음 · 1 있음 · 2 ㄹ */
+  if (/[0-9]/.test(ch)) return DIG[ch];
+  return null;
+};
+OC.josa = (name, form) => {
+  const pair = JOSA[form]; if (!pair) return form;
+  const b = OC.batchim(name); if (b === null) return form;
+  if (form === "(으)로") return b === 1 ? "으로" : "로";
+  return b ? pair[0] : pair[1];
+};
+const JRE = /\{(PC|NPC)\}(이\(가\)|은\(는\)|을\(를\)|과\(와\)|와\(과\)|\(으\)로|\(이\)여|\(이\)랑|\(이\)나)?/g;
+OC.fillWith = (t, wrap = (n, j) => n + j) => String(t).replace(JRE, (m, k, f) => { const n = k === "PC" ? OC.PC() : OC.NPC(); return wrap(n, f ? OC.josa(n, f) : ""); });
+OC.fill = t => OC.fillWith(t);
 /* bind a pair of inputs to shared names */
 OC.bindNames = (pcIn, npcIn) => {
   const sync = () => { pcIn.value = names.pc || ""; npcIn.value = names.npc || ""; };
