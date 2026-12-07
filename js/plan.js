@@ -1,0 +1,244 @@
+/* ===== 우산 작전 보드게임 ===== */
+(function(){
+const APPS = window.APPS = window.APPS || {};
+const esc = OC.esc;
+const SAMPLE1 = `[정찰]
+작전명: 우산 작전
+작전뜻: 비 오는 날 우산을 하나만 들고 가서, 자연스럽게 같이 쓰는 데까지 간다
+목표: {PC}이(가) 먼저 "같이 쓰자"라고 말하게 만들기
+매체: 휴대폰 메모장 (잠금 걸어 둠)
+진단: 친구라고 하기엔 너무 자주 연락하고, 그 이상이라고 하기엔 아무도 먼저 말을 안 한다.
+취향: 단 거 싫다면서 마카롱은 먹음 / 비 오는 날 창가 자리
+약점: 갑자기 진지해지면 당황함 / 칭찬 들으면 말이 빨라짐
+좋아함: 고양이 영상 / {NPC}이(가) 끓인 라면
+무기: 생각보다 다정한 목소리 / 기억력 (사소한 말까지 기억함) / 우산을 기울여 줄 수 있는 키
+내약점: 긴장하면 말이 많아짐 / 결정적인 순간에 농담으로 넘김`;
+const SAMPLE2 = `[1단계]
+이름: 접근
+행동: 비 예보를 확인하고 일부러 우산을 하나만 챙긴다.
+대사: "아, 나 우산 하나밖에 없는데."
+예상: "그럼 같이 쓰자" 70% / 편의점 가자 30%
+실패: 편의점 우산이 다 팔렸다고 우긴다.
+
+[2단계]
+이름: 거리 좁히기
+행동: 우산을 {PC} 쪽으로 기울이고 내 어깨는 젖게 둔다.
+대사: "괜찮아, 나 원래 비 좋아해."
+예상: 젖은 어깨를 보고 {PC}이(가) 먼저 다가올 확률 높음
+실패: 감기 걸렸다고 핑계 대고 내일 또 만난다.
+
+[3단계]
+이름: 결정적 한 수
+행동: 집 앞에서 바로 헤어지지 않고 처마 밑에서 비가 그칠 때까지 기다린다.
+대사: "…조금만 더 있다 가."
+예상: 침묵. 여기서 분위기가 이상해지면 4단계는 생략.
+실패: "비 소리 좋지 않아?"로 화제를 돌린다.
+
+[4단계]
+이름: 굳히기
+행동: 다음 날 우산을 돌려받는다는 핑계로 한 번 더 만난다.
+대사: "우산 언제 돌려줄 거야?"
+예상: 성공하면 우산은 끝까지 돌려받지 않는다.
+실패: 우산을 하나 더 산다.
+
+[마무리]
+변명: 우산이 고장 나서 하나 버렸어 / 너 젖을까 봐 그런 건데? (당당하게)
+금지: 먼저 손잡기 / 작전명 입 밖에 내기 / 비 그쳤는데 계속 우산 쓰고 있기
+확률: 34
+이유: {PC}은(는) 눈치가 너무 빠르다. 우산 하나 들고 온 순간 들킬 수도 있다.
+기한: 이번 장마가 끝나기 전
+지운문장: 3단계에서 그냥 고백한다
+낙서: 그냥 말하면 안 되나… 아니야 우산이 낫다
+결말: {PC}이(가) 휴대폰을 집어 들었다. {NPC}은(는) 0.5초 만에 화면을 껐다. "…장보기 목록이야." {PC}은(는) 웃기만 했고, 그날 비는 오지 않았다.`;
+const TILES = [
+  { k:"start", dc:1, dr:3, mc:1, mr:3 }, { k:"step", s:0, dc:2, dr:3, mc:2, mr:3 }, { k:"chance", c:0, dc:3, dr:3, mc:3, mr:3 },
+  { k:"step", s:1, dc:4, dr:3, mc:3, mr:2 }, { k:"trap", dc:5, dr:3, mc:2, mr:2 }, { k:"step", s:2, dc:5, dr:2, mc:1, mr:2 },
+  { k:"chance", c:1, dc:5, dr:1, mc:1, mr:1 }, { k:"step", s:3, dc:4, dr:1, mc:2, mr:1 }, { k:"goal", dc:3, dr:1, mc:3, mr:1 }];
+const DECO = [[1,2],[2,2],[3,2],[4,2],[1,1],[2,1]];
+const PROB = { 2:100, 3:97, 4:92, 5:83, 6:72, 7:58, 8:42, 9:28, 10:17, 11:8, 12:3 };
+function parse1(t) { const s = OC.sec(OC.parse(t), /정찰/); if (!s) return null; const g = k => OC.get(s, k);
+  return { name:g("작전명"), mean:g("작전뜻"), goal:g("목표"), media:g("매체"), diag:g("진단"), likes:OC.list(g("취향")), weak:OC.list(g("약점")), love:OC.list(g("좋아함")), arms:OC.list(g("무기")), mine:OC.list(g("내약점")) }; }
+function check1(t) { const r = parse1(t); if (!r) return { ok:false, msg:"[정찰] 머리말을 찾지 못했어요." }; const miss = ["name","likes","weak","love"].filter(k => !r[k] || !r[k].length); return miss.length ? { ok:false, partial:true, msg:"몇몇 칸이 비어 있어요. 이대로도 넣을 수 있어요." } : { ok:true, msg:`정찰 자료 입수 · 작전명 「${r.name}」` }; }
+function parse2(t) { const secs = OC.parse(t); const steps = OC.secs(secs, /^\d+단계$/).map(s => ({ n:OC.idx(s.name), name:OC.get(s, "이름"), act:OC.get(s, "행동"), line:OC.get(s, "대사"), exp:OC.get(s, "예상", "예상반응"), fail:OC.get(s, "실패", "대안") })).sort((a, b) => a.n - b.n).slice(0, 4);
+  const m = OC.sec(secs, /마무리/); const g = k => m ? OC.get(m, k) : "";
+  if (!steps.length && !m) return null;
+  return { steps, excuse:OC.list(g("변명")), ban:OC.list(g("금지")), prob:OC.num(g("확률"), 50), why:g("이유"), until:g("기한"), erased:g("지운문장"), doodle:g("낙서"), end:g("결말") }; }
+function check2(t) { const r = parse2(t); if (!r || !r.steps.length) return { ok:false, msg:"[1단계] 같은 머리말을 찾지 못했어요." }; return r.steps.length < 4 ? { ok:false, partial:true, msg:`작전 ${r.steps.length}/4단계 인식. 이대로도 시작할 수 있어요.` } : { ok:true, msg:`작전 4단계 수립 완료 · 자체 평가 ${r.prob}%` }; }
+const kFor = p => { let best = 7, d = 999; for (const [k, v] of Object.entries(PROB)) { if (Math.abs(v - p) < d) { d = Math.abs(v - p); best = +k; } } return best; };
+
+APPS.plan = { title:"우산 작전", init, enter, leave };
+let root, S = { raw1:"", raw2:"", demo:false }, A = null, B = null, pos = 0, done = new Set(), flipped = false, rainOn = false, rainRaf = 0;
+const $ = s => root.querySelector(s);
+function part(n) { return window.OOC_LIST.find(o => o.app === "plan").parts[n - 1]; }
+const umb = c => `<svg class="umb" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12a10 10 0 0 1 20 0z" fill="${c}"/><path d="M7 12a5 10 0 0 1 5-10 5 10 0 0 1 5 10" fill="none" stroke="#33312d" stroke-opacity=".25"/><path d="M12 12v7a2 2 0 0 0 4 0" fill="none" stroke="#f5f1e8" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+function init(el) {
+  root = el; const sv = OC.load("plan", {}); S.raw1 = sv.raw1 || ""; S.raw2 = sv.raw2 || "";
+  el.innerHTML = `<canvas class="pl-rain" id="plRain" aria-hidden="true"></canvas>
+  <header class="pl-top"><button class="pl-chip" data-a="home">← OOC.EXE</button><span class="sp"></span><button class="pl-chip" data-a="mute"></button><button class="pl-chip" data-a="tobrief" hidden>📁 브리핑으로</button></header>
+  <section class="pl-brief" id="plBrief">
+    <div class="pl-pitch"><small>OPERATION BOARD · 유혹 계획서</small><h1>비 오는 거리,<br>작전 개시</h1><p>NPC가 몰래 세운 작전을 보드게임으로 펼쳐요. 우산 든 말이 칸을 따라 움직이고, 마지막엔 주사위로 성공 여부를 굴려 봐요.</p>
+      <div class="pl-mini">${miniSvg()}</div></div>
+    <div class="pl-folder"><span class="tab">BRIEFING No.07</span><span class="stamp">대외비</span>
+      <div class="pl-agents"><label><span>요원 · NPC</span><input id="plNpc" placeholder="캐릭터" autocomplete="off"></label><label><span>대상 · PC</span><input id="plPc" placeholder="유저" autocomplete="off"></label></div>
+      <div class="pl-card" id="plC1"><div class="hd"><div><h3>01 · 정찰 자료</h3><p>작전명 · 대상 분석 · 나의 무기 · 나의 약점</p></div><span class="badge" id="plB1">대기</span></div>
+        <div class="row"><button class="pl-btn" data-a="copy1">OOC ① 복사</button><button class="pl-btn ghost" data-a="paste1">답 넣기</button></div><div class="st" id="plS1"></div><button class="pl-link" data-a="view1">OOC 내용 보기</button></div>
+      <div class="pl-card" id="plC2"><div class="hd"><div><h3>02 · 작전 수립</h3><p>4단계 · 비상 대책 · 금지 사항 · 성공 확률 (같은 채팅에 이어서)</p></div><span class="badge" id="plB2">대기</span></div>
+        <div class="row"><button class="pl-btn" data-a="copy2">OOC ② 복사</button><button class="pl-btn ghost" data-a="paste2">답 넣기</button></div><div class="st" id="plS2"></div><button class="pl-link" data-a="view2">OOC 내용 보기</button></div>
+      <button class="pl-btn red pl-go" data-a="go" id="plGo">작전 개시</button>
+      <div style="text-align:center"><button class="pl-link" data-a="demo">예시 작전으로 보기</button></div>
+    </div>
+  </section>
+  <section class="pl-game" id="plGame" hidden>
+    <div class="pl-head"><div class="t"><small>OPERATION · <span id="plMedia"></span></small><h2 id="plName"></h2><p id="plMean"></p></div><span class="stamp">대외비</span><div class="pl-tgt" id="plTgt"></div></div>
+    <div><div class="pl-boardwrap"><div class="pl-board" id="plBoard"></div></div>
+      <div class="pl-ctl"><button class="pl-btn lghost" data-a="back">◀ 이전 칸</button><button class="pl-btn light" data-a="fwd">다음 칸 ▶</button><button class="pl-btn red" data-a="roll">🎲 주사위</button></div></div>
+    <aside class="pl-side" id="plSide"></aside>
+  </section>
+  <div class="pl-end" id="plEnd" hidden></div>`;
+  OC.bindNames($("#plPc"), $("#plNpc"));
+  OC.onNames(() => { if (!$("#plGame").hidden) { paintTokens(); renderSide(); } });
+  el.addEventListener("click", onClick);
+  el.addEventListener("keydown", e => { if ($("#plGame").hidden || e.target.matches("input,textarea")) return; if (e.key === "ArrowRight") move(1); else if (e.key === "ArrowLeft") move(-1); else if (e.key === "Escape") $("#plEnd").hidden = true; });
+  new ResizeObserver(() => { if (!$("#plGame").hidden) layout(); }).observe(el);
+  paintBrief(); paintMute();
+}
+function enter() { paintBrief(); startRain(); }
+function leave() { stopRain(); }
+function paintMute() { $('[data-a="mute"]').textContent = OC.muted ? "♪ 소리 꺼짐" : "♪ 소리 켜짐"; }
+function miniSvg() { return `<svg viewBox="0 0 400 170" aria-hidden="true"><rect width="400" height="170" fill="#4a525d"/>${[[20,20,80,50],[120,10,90,40],[300,30,80,60]].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#5c6571"/>`).join("")}<path d="M30 140 H330 V95 H200" fill="none" stroke="#2f353e" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 140 H330 V95 H200" fill="none" stroke="#e8e2d2" stroke-opacity=".5" stroke-width="2" stroke-dasharray="8 9"/>${[[30,140,"#d8d2c5"],[105,140,"#f0eadf"],[180,140,"#cdbd8d"],[255,140,"#f0eadf"],[330,140,"#8f8a88"],[330,95,"#f0eadf"],[265,95,"#cdbd8d"],[200,95,"#a3b9a7"]].map(([x,y,c])=>`<rect x="${x-16}" y="${y-12}" width="32" height="24" rx="5" fill="${c}"/>`).join("")}<circle cx="105" cy="122" r="9" fill="#7a7494" stroke="#fff" stroke-width="2"/><path d="M92 112a13 13 0 0 1 26 0z" fill="#b06a62"/></svg>`; }
+function persist() { if (!S.demo) OC.save("plan", { raw1:S.raw1, raw2:S.raw2 }); }
+function paintBrief() {
+  const a = S.raw1 ? check1(S.raw1) : null, b = S.raw2 ? check2(S.raw2) : null; const okA = !!(S.raw1 && parse1(S.raw1)), okB = !!(S.raw2 && parse2(S.raw2) && parse2(S.raw2).steps.length);
+  $("#plC1").classList.toggle("ok", okA); $("#plC2").classList.toggle("ok", okB); $("#plB1").textContent = okA ? "입수" : "대기"; $("#plB2").textContent = okB ? "입수" : "대기";
+  const s1 = $("#plS1"), s2 = $("#plS2"); s1.textContent = a ? a.msg : ""; s1.className = "st " + (a ? (a.ok ? "good" : "warn") : ""); s2.textContent = b ? b.msg : "작전 단계가 있어야 보드를 펼칠 수 있어요"; s2.className = "st " + (b ? (b.ok ? "good" : "warn") : "");
+  $('[data-a="paste1"]').textContent = S.raw1 ? "다시 넣기" : "답 넣기"; $('[data-a="paste2"]').textContent = S.raw2 ? "다시 넣기" : "답 넣기";
+  $("#plGo").disabled = !okB;
+}
+async function onClick(e) {
+  const b = e.target.closest("[data-a]"); if (!b || !root.contains(b)) return; const a = b.dataset.a;
+  if (a === "home") OC.home();
+  else if (a === "mute") { OC.setMuted(!OC.muted); paintMute(); OC.sfx("step"); }
+  else if (a === "copy1" || a === "copy2") { const n = +a.slice(-1); const ok = await OC.copy(OC.fill(part(n).b)); OC.sfx("flip"); OC.toast(ok ? `OOC ${n === 1 ? "①" : "②"} 복사 완료. 채팅에 보내 주세요` : "복사가 막혔어요. OOC 내용 보기에서 길게 눌러 복사하세요", "plan"); }
+  else if (a === "view1" || a === "view2") { const n = +a.slice(-1); OC.dialog({ theme:"plan", title:`OOC ${n === 1 ? "①" : "②"} · ${part(n).label}`, value:OC.fill(part(n).b), readonly:true }); }
+  else if (a === "paste1") OC.dialog({ theme:"plan", title:"01 · 정찰 자료 답 넣기", hint:"OOC ①을 보내고 받은 답을 통째로 붙여 넣으세요.", value:S.raw1, check:check1, onOk: t => { S.demo = false; S.raw1 = t; persist(); paintBrief(); OC.sfx("flip"); } });
+  else if (a === "paste2") OC.dialog({ theme:"plan", title:"02 · 작전 수립 답 넣기", hint:"OOC ②를 같은 채팅에 보내고 받은 답을 붙여 넣으세요.", value:S.raw2, check:check2, onOk: t => { S.demo = false; S.raw2 = t; persist(); paintBrief(); OC.sfx("flip"); } });
+  else if (a === "go") { S.demo = false; start(S.raw1, S.raw2); }
+  else if (a === "demo") { S.demo = true; start(OC.fill(SAMPLE1), OC.fill(SAMPLE2)); OC.toast("예시 작전으로 보는 중이에요", "plan"); }
+  else if (a === "tobrief") { $("#plGame").hidden = true; $("#plBrief").hidden = false; $('[data-a="tobrief"]').hidden = true; $("#plEnd").hidden = true; paintBrief(); root.scrollTop = 0; }
+  else if (a === "fwd") move(1);
+  else if (a === "back") move(-1);
+  else if (a === "tile") { go(+b.dataset.i); }
+  else if (a === "flip") { flipped = !flipped; OC.sfx("flip"); const f = $(".pl-flip"); if (f) f.classList.toggle("flipped", flipped); }
+  else if (a === "roll") roll();
+  else if (a === "endx") $("#plEnd").hidden = true;
+  else if (a === "again") { $("#plEnd").hidden = true; done = new Set(); go(0); }
+  else if (a === "rcopy") { const ok = await OC.copy(summary()); OC.toast(ok ? "작전 계획서를 글로 복사했어요" : "복사가 막혔어요", "plan"); }
+  else if (a === "reveal") { b.classList.toggle("show"); OC.sfx("flip"); }
+}
+function start(r1, r2) {
+  A = r1 ? parse1(r1) : null; B = parse2(r2); if (!B || !B.steps.length) return;
+  $("#plBrief").hidden = true; $("#plGame").hidden = false; $('[data-a="tobrief"]').hidden = false; root.scrollTop = 0;
+  $("#plName").textContent = A && A.name ? `작전명: ${A.name}` : "작전명 미정";
+  $("#plMean").textContent = A && A.mean ? A.mean : (A && A.goal) || "";
+  $("#plMedia").textContent = A && A.media ? A.media : "대외비";
+  $("#plTgt").innerHTML = A ? [["취향", A.likes], ["약점", A.weak], ["좋아함", A.love]].filter(x => x[1].length).map(([k, v]) => `<div><b>${k}</b><span>${esc(v.join(" · "))}</span></div>`).join("") : "";
+  const board = $("#plBoard");
+  board.innerHTML = `<svg class="pl-road" id="plRoad" aria-hidden="true"></svg>` + DECO.map(([c, r]) => `<div class="pl-deco" style="--dc:${c};--dr:${r}"></div>`).join("") +
+    TILES.map((t, i) => `<button class="pl-tile" data-a="tile" data-i="${i}" data-k="${t.k}" style="--dc:${t.dc};--dr:${t.dr};--mc:${t.mc};--mr:${t.mr}">${tileLabel(t)}</button>`).join("") +
+    `<div class="pl-token" id="plTok"><div class="disc"></div>${umb("#b06a62")}</div><div class="pl-haru" id="plHaru"></div>`;
+  done = new Set(); pos = 0; OC.sfx("start"); paintTokens();
+  requestAnimationFrame(() => { layout(); go(0, true); });
+}
+function tileLabel(t) {
+  if (t.k === "start") return `<span class="no">START</span><span class="nm">작전 개시 지점</span>`;
+  if (t.k === "goal") return `<span class="no">GOAL</span><span class="nm">${esc(B.until ? "기한: " + B.until : "작전 성공")}</span>`;
+  if (t.k === "chance") return `<span class="no">찬스</span><span class="nm">비상 대책 ${t.c + 1}</span>`;
+  if (t.k === "trap") return `<span class="no">함정</span><span class="nm">절대 하지 말 것</span>`;
+  const s = B.steps[t.s]; return `<span class="no">${t.s + 1}</span><span class="nm">${esc(s ? s.name || (t.s + 1) + "단계" : "기록 없음")}</span>`;
+}
+function paintTokens() { const d = $("#plTok .disc"); if (d) d.textContent = OC.NPC().slice(0, 3); const h = $("#plHaru"); if (h) h.textContent = OC.PC().slice(0, 3); }
+function center(i) { const b = $("#plBoard"), t = b.querySelector(`.pl-tile[data-i="${i}"]`); const br = b.getBoundingClientRect(), tr = t.getBoundingClientRect(); return [tr.left - br.left + tr.width / 2, tr.top - br.top + tr.height / 2]; }
+function layout() {
+  const b = $("#plBoard"); if (!b || !b.querySelector(".pl-tile")) return; const svg = $("#plRoad"); const w = b.clientWidth, h = b.clientHeight;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`); const pts = TILES.map((_, i) => center(i)); const d = pts.map((p, i) => (i ? "L" : "M") + p.map(v => v.toFixed(1)).join(" ")).join(" ");
+  const sw = Math.max(28, Math.min(64, w / 14));
+  svg.innerHTML = `<path d="${d}" fill="none" stroke="#2f353e" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e8e2d2" stroke-opacity=".5" stroke-width="2" stroke-dasharray="10 12" stroke-linejoin="round"/>` +
+    [[.2, .9], [.55, .55], [.85, .25]].map(([x, y]) => `<ellipse cx="${x * w}" cy="${y * h}" rx="${w / 14}" ry="${w / 48}" fill="#a0afbe" opacity=".2"/>`).join("");
+  placeTok(); const g = center(8), hr = $("#plHaru"); hr.style.left = g[0] + "px"; hr.style.top = (g[1] - 6) + "px";
+}
+function placeTok() { const t = $("#plTok"); const [x, y] = center(pos); t.style.left = x + "px"; t.style.top = y + "px"; }
+function go(i, quiet) {
+  pos = Math.max(0, Math.min(TILES.length - 1, i)); done.add(pos); flipped = false;
+  root.querySelectorAll(".pl-tile").forEach(t => { const k = +t.dataset.i; t.setAttribute("aria-current", k === pos); t.classList.toggle("done", done.has(k) && k !== pos); });
+  placeTok(); const tk = $("#plTok"); tk.classList.remove("hop"); void tk.offsetWidth; tk.classList.add("hop");
+  if (!quiet) OC.sfx(TILES[pos].k === "trap" ? "fail" : TILES[pos].k === "chance" ? "coin" : TILES[pos].k === "goal" ? "win" : "step");
+  renderSide();
+  if (window.innerWidth <= 960 && !quiet) $("#plSide").scrollIntoView({ behavior: OC.reduce ? "auto" : "smooth", block:"nearest" });
+}
+function move(d) { go(pos + d); }
+function list(arr) { return arr && arr.length ? `<ul>${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p>기록 없음</p>`; }
+function cardHtml() {
+  const t = TILES[pos];
+  if (t.k === "start") return `<div class="pl-face"><span class="kind">START · 정찰 자료</span><h3>${A && A.goal ? esc(A.goal) : "작전 개시 지점"}</h3>
+    ${A ? `${A.diag ? `<blockquote>${esc(A.diag)}</blockquote>` : ""}<div class="row"><b>나의 무기</b><div>${list(A.arms)}</div></div><div class="row"><b>내 약점</b><div>${list(A.mine)}</div></div>` : `<p>정찰 자료(OOC ①)를 넣으면 대상 분석과 나의 무기가 여기에 펼쳐져요.</p>`}
+    <p style="margin:0;font-size:12px;color:var(--sub)">다음 칸 ▶ 으로 한 칸씩, 또는 칸을 눌러 바로 이동</p></div>`;
+  if (t.k === "goal") return `<div class="pl-face"><span class="kind">GOAL · ${esc(OC.PC())}의 집 앞 처마</span><h3>${B.until ? "기한: " + esc(B.until) : "작전 종료 지점"}</h3>
+    <p style="margin:0">여기까지 왔다면 남은 건 주사위뿐. 성공 확률 자체 평가 <b>${B.prob}%</b>.</p><button class="pl-btn red" data-a="roll">🎲 주사위 굴리기</button></div>`;
+  if (t.k === "chance") { const ex = B.excuse[t.c] || B.excuse[0]; return `<div class="pl-face chance"><span class="kind">CHANCE · 비상 대책 ${t.c + 1}</span><h3>들켰을 때 둘러댈 말</h3>${ex ? `<blockquote>"${esc(ex.replace(/^["“]|["”]$/g, ""))}"</blockquote>` : "<p>기록 없음</p>"}<p style="margin:0;font-size:12px;color:var(--sub)">이 카드는 주사위가 실패로 나오면 자동으로 쓰여요.</p></div>`; }
+  if (t.k === "trap") return `<div class="pl-face trap"><span class="kind">TRAP · 함정 칸</span><h3>절대 하지 말 것</h3>${list(B.ban)}<p style="margin:0;font-size:12px">밟으면 마음이 한 칸 뒤로 물러납니다.</p></div>`;
+  const s = B.steps[t.s];
+  if (!s) return `<div class="pl-face"><span class="kind">${t.s + 1}단계</span><h3>기록 없음</h3><p>답에서 이 단계를 찾지 못했어요.</p></div>`;
+  return `<div class="pl-flip ${flipped ? "flipped" : ""}"><div class="in">
+    <div class="pl-face"><span class="kind">${s.n || t.s + 1}단계 · 작전 카드</span><h3>${esc(s.name || "")}</h3>
+      ${s.act ? `<div class="row"><b>행동</b><span>${esc(s.act)}</span></div>` : ""}${s.line ? `<blockquote>${esc(s.line)}</blockquote>` : ""}${s.exp ? `<div class="row"><b>예상</b><span>${esc(s.exp)}</span></div>` : ""}
+      <button class="flipbtn" data-a="flip">↻ 뒤집어서 실패했을 때 대안 보기</button></div>
+    <div class="pl-face back"><span class="kind">${s.n || t.s + 1}단계 · 뒷면</span><h3>실패했다면</h3><blockquote>${esc(s.fail || "대안 없음. 정면 돌파.")}</blockquote><button class="flipbtn" data-a="flip">↻ 앞면으로</button></div>
+  </div></div>`;
+}
+function renderSide() {
+  const k = kFor(B.prob);
+  $("#plSide").innerHTML = cardHtml() + `
+    <div class="pl-dice"><div class="hd"><b>성공 확률 굴려 보기</b><span>자체 평가 ${B.prob}%</span></div>
+      <div class="pl-prob"><i style="width:${B.prob}%"></i></div>
+      <div class="dz"><span class="pl-die" id="plD1">?</span><span class="pl-die" id="plD2">?</span><span class="msg" id="plDm">두 주사위 합 ${k} 이상이면 작전 성공 (확률 약 ${PROB[k]}%)</span></div>
+      ${B.why ? `<q>${esc(B.why)}</q>` : ""}</div>
+    <div class="pl-hand">${B.erased ? `<div class="pl-hc" style="--r:-3deg"><small>MEMO · 지운 문장</small><p class="x">${esc(B.erased)}</p></div>` : ""}${B.doodle ? `<div class="pl-hc" style="--r:3deg"><small>MEMO · 여백 낙서</small><p>${esc(B.doodle)}</p></div>` : ""}
+      ${A && A.goal ? `<div class="pl-hc redact" style="--r:-1deg;background:#f5f1e8"><small>CLASSIFIED · 진짜 목표 (눌러서 보기)</small><p><span data-a="reveal" role="button" tabindex="0">${esc(A.goal)}</span></p></div>` : ""}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pl-btn lghost" style="flex:1" data-a="rcopy">계획서 글로 복사</button></div>`;
+}
+async function roll() {
+  const d1 = $("#plD1"), d2 = $("#plD2"), m = $("#plDm"); if (!d1) return; const k = kFor(B.prob);
+  OC.sfx("dice"); [d1, d2].forEach(d => { d.classList.remove("roll"); void d.offsetWidth; d.classList.add("roll"); });
+  for (let i = 0; i < (OC.reduce ? 1 : 8); i++) { d1.textContent = 1 + Math.floor(Math.random() * 6); d2.textContent = 1 + Math.floor(Math.random() * 6); await OC.wait(70); }
+  const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6); d1.textContent = a; d2.textContent = b; const win = a + b >= k;
+  m.textContent = `합 ${a + b} · ${win ? "성공!" : "실패…"} (필요 ${k} 이상)`;
+  await OC.wait(400);
+  if (win) { for (let i = pos + 1; i < TILES.length; i++) { go(i, true); OC.sfx("step"); await OC.wait(OC.reduce ? 0 : 260); } }
+  showEnd(win, a + b, k);
+}
+function showEnd(win, sum, k) {
+  const ex = B.excuse[0]; const box = $("#plEnd");
+  box.innerHTML = `<div class="pl-endbox" role="dialog" aria-modal="true" aria-label="작전 결과">
+    <span class="big ${win ? "win" : ""}">${win ? "작전 성공" : "들켰다!"}</span>
+    <p style="font-size:13px;color:var(--sub)">주사위 합 ${sum} · 필요 ${k} 이상 · 자체 평가 ${B.prob}%</p>
+    ${win ? `<p class="scene">비는 계획대로 내렸고, 우산은 하나였다. ${esc(OC.PC())}은(는) 아무것도 묻지 않고 우산 안으로 들어왔다. ${B.steps[3] && B.steps[3].exp ? esc(B.steps[3].exp) : ""}</p>`
+    : `<p class="scene">${esc(B.end || "계획서를 들켰다.")}</p>${ex ? `<p>찬스 카드 발동 · "${esc(ex.replace(/^["“]|["”]$/g, ""))}"</p>` : ""}`}
+    ${B.doodle ? `<p style="font-family:'Gowun Dodum',sans-serif;font-size:15px;color:var(--sub)">여백 낙서: ${esc(B.doodle)}</p>` : ""}
+    <div class="row"><button class="pl-btn red" data-a="roll2">🎲 다시 굴리기</button><button class="pl-btn ghost" data-a="again">처음 칸부터</button><button class="pl-btn ghost" data-a="endx">닫기</button></div></div>`;
+  box.hidden = false; OC.sfx(win ? "win" : "lose");
+  box.querySelector('[data-a="roll2"]').onclick = () => { box.hidden = true; roll(); };
+  box.querySelector('[data-a="endx"]').focus();
+}
+function summary() { return [`[유혹 계획서] ${A && A.name ? "작전명: " + A.name : ""}`, A && A.mean, A && A.goal ? "목표: " + A.goal : "", ...B.steps.map(s => `${s.n}단계 ${s.name}: ${s.act} / "${s.line}" / 예상: ${s.exp} / 실패 시: ${s.fail}`), B.excuse.length ? "변명: " + B.excuse.join(" / ") : "", B.ban.length ? "금지: " + B.ban.join(" / ") : "", `성공 확률: ${B.prob}% — ${B.why}`, B.erased ? "지운 문장: " + B.erased : "", B.doodle ? "낙서: " + B.doodle : "", B.end ? "들켰을 때: " + B.end : ""].filter(Boolean).join("\n"); }
+/* rain */
+function startRain() {
+  if (rainOn || OC.reduce) return; const c = $("#plRain"); if (!c) return; rainOn = true; const ctx = c.getContext("2d"); let drops = [];
+  const size = () => { c.width = c.clientWidth * (devicePixelRatio > 1 ? 1.5 : 1); c.height = c.clientHeight * (devicePixelRatio > 1 ? 1.5 : 1); const n = Math.round(c.width * c.height / 7000); drops = Array.from({ length: n }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, l: 8 + Math.random() * 16, v: 6 + Math.random() * 7 })); };
+  size(); addEventListener("resize", size);
+  const tick = () => { if (!rainOn) return; ctx.clearRect(0, 0, c.width, c.height); ctx.strokeStyle = "rgba(223,230,238,.28)"; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (const d of drops) { ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l * .3, d.y + d.l); d.y += d.v; d.x -= d.v * .3; if (d.y > c.height) { d.y = -20; d.x = Math.random() * (c.width + 100); } }
+    ctx.stroke(); rainRaf = requestAnimationFrame(tick); };
+  rainRaf = requestAnimationFrame(tick);
+}
+function stopRain() { rainOn = false; cancelAnimationFrame(rainRaf); }
+})();

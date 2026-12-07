@@ -1,0 +1,135 @@
+/* ===== 꿈 별자리 ===== */
+#v-dream{--s1:#20253a;--s2:#4a5068;--star:#ece3c8;--lil:#aaa3c2;--bad:#d29597;--paper:#efebe2;--paper2:#e5dfd2;--ink:#37373e;--sub:#7b7884;--moon:#ddd3b1;--warm:#e7c99f;
+  background:linear-gradient(180deg,var(--s1),var(--s2));color:#efece6;font:16px/1.65 "Noto Sans KR",system-ui,sans-serif}
+#v-dream *{box-sizing:border-box;min-width:0}
+:where(#v-dream) :where(button,input){font:inherit;color:inherit}
+#v-dream :focus-visible{outline:2px solid var(--moon);outline-offset:3px}
+.dr-serif{font-family:"Gowun Batang",serif}
+.dr-hand{font-family:"Gowun Dodum",sans-serif}
+.dr-top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;padding:12px max(16px,env(safe-area-inset-left));background:linear-gradient(180deg,rgba(32,37,58,.92),rgba(32,37,58,0))}
+.dr-top .sp{flex:1}
+.dr-chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(236,227,200,.45);color:#efece6;font-size:13px;white-space:nowrap;background:rgba(32,37,58,.35)}
+.dr-chip:hover{background:rgba(236,227,200,.12)}
+.dr-chip:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+.dr-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font-weight:700;font-size:14px;text-align:center;background:var(--moon);color:var(--ink);transition:transform .1s,filter .2s}
+.dr-btn:hover{filter:brightness(1.05)}.dr-btn:active{transform:scale(.97)}
+.dr-btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.dr-btn[disabled]{opacity:.45;cursor:not-allowed}
+.dr-btn:focus-visible{outline:2px solid var(--moon);outline-offset:3px}
+.dr-link{all:unset;cursor:pointer;font-size:13px;text-decoration:underline;text-underline-offset:3px;opacity:.85}
+/* ===== bedtime (input) ===== */
+.dr-bed{max-width:1120px;margin:0 auto;padding:6px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;min-height:calc(100dvh - 60px)}
+@media(max-width:860px){.dr-bed{grid-template-columns:minmax(0,1fr);gap:16px;min-height:0}}
+.dr-room{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:5/4;background:#2c2b32;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.dr-room svg{position:absolute;inset:0;width:100%;height:100%}
+.dr-room .glow{transition:opacity .8s}
+.dr-room.off .glow{opacity:0}
+.dr-room .win-stars circle{animation:drtw 3s ease-in-out infinite}
+.dr-intro h1{margin:0;font-family:"Gowun Batang",serif;font-size:clamp(34px,5vw,50px);line-height:1.1}
+.dr-intro p{margin:10px 0 0;color:#cfcad8;font-size:15px}
+.dr-check{margin-top:18px;background:rgba(239,235,226,.08);border:1px solid rgba(236,227,200,.18);border-radius:18px;padding:8px 18px}
+.dr-item{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 12px;padding:16px 0;border-bottom:1px solid rgba(236,227,200,.12)}
+.dr-item:last-child{border-bottom:0}
+.dr-box{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--moon);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--ink);margin-top:2px}
+.dr-item.done .dr-box{background:var(--moon)}
+.dr-item h3{margin:0;font-size:16px}
+.dr-item p{margin:0;font-size:12.5px;color:#bdb8c9}
+.dr-item .body{grid-column:2;display:grid;gap:8px;margin-top:8px}
+.dr-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dr-names label{display:grid;gap:2px;font-size:11px;color:#bdb8c9}
+.dr-names input{background:rgba(255,255,255,.08);border:1px solid rgba(236,227,200,.25);border-radius:10px;padding:8px 10px;font-size:16px;min-height:42px;color:#fff;outline:0}
+.dr-names input:focus{border-color:var(--moon)}
+.dr-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dr-st{font-size:12.5px;min-height:1.3em}.dr-st.good{color:#cfe3c8}.dr-st.warn{color:#f0c3c3}
+.dr-go{margin-top:16px;width:100%;min-height:54px;font-size:16px}
+.dr-sub{display:flex;justify-content:center;gap:18px;margin-top:12px}
+/* lights-out overlay */
+.dr-fade{position:fixed;inset:0;z-index:60;background:#0b0d16;opacity:0;pointer-events:none;transition:opacity .7s}
+.dr-fade.on{opacity:1}
+/* ===== sky (result) ===== */
+.dr-sky-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);min-height:100dvh}
+.dr-sky{position:sticky;top:0;height:100dvh;overflow:hidden}
+.dr-sky>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dr-sky .title{position:absolute;left:clamp(16px,3vw,40px);top:64px;z-index:2;pointer-events:none}
+.dr-sky .title small{font-size:11px;letter-spacing:.2em;color:#b9b4c6}
+.dr-sky .title h2{margin:2px 0 0;font-family:"Gowun Batang",serif;font-size:clamp(24px,3vw,36px);line-height:1.2}
+.dr-sky .title p{margin:4px 0 0;font-size:12px;color:#b9b4c6}
+.dr-panel{position:relative;background:var(--paper);color:var(--ink);padding:84px clamp(18px,3vw,40px) 40px;display:grid;gap:18px;align-content:start;box-shadow:-20px 0 50px rgba(0,0,0,.25)}
+@media(max-width:900px){
+  .dr-sky-wrap{grid-template-columns:minmax(0,1fr)}
+  .dr-sky{position:relative;height:56vh;min-height:380px}
+  .dr-sky .title{top:58px}
+  .dr-panel{margin-top:-24px;border-radius:24px 24px 0 0;padding:16px 18px 40px;box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+  .dr-panel::before{content:"";justify-self:center;width:44px;height:4px;border-radius:2px;background:#cbc4b5}
+}
+/* svg star styles */
+.dr-bg circle{animation:drtw 4s ease-in-out infinite}
+@keyframes drtw{50%{opacity:.25}}
+.dr-star{cursor:pointer;outline:none}
+.dr-star .core{transition:transform .3s;transform-box:fill-box;transform-origin:center}
+.dr-star:hover .core,.dr-star:focus-visible .core{transform:scale(1.25)}
+.dr-star .ring{fill:none;stroke-width:1.2;stroke-dasharray:4 5;opacity:0;transform-box:fill-box;transform-origin:center}
+.dr-star.on .ring{opacity:.8;animation:drspin 18s linear infinite}
+@keyframes drspin{to{transform:rotate(360deg)}}
+.dr-star.bad .core{animation:drflick 2.2s steps(1) infinite}
+@keyframes drflick{0%,100%{opacity:1}42%{opacity:.35}46%{opacity:1}70%{opacity:.6}72%{opacity:1}}
+.dr-star.bad:hover{animation:drjit .3s infinite}
+@keyframes drjit{25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
+.dr-star text{font-family:"Noto Sans KR",sans-serif;pointer-events:none}
+.dr-star .lbl-d{font-size:10px;fill:#b9b4c6}
+.dr-star .lbl-t{font-size:12.5px;font-weight:700;fill:#f3efe6}
+.dr-cloud{cursor:grab;transition:opacity .6s}
+.dr-cloud.gone{opacity:0;pointer-events:none}
+.dr-shoot{stroke:#fff;stroke-width:1.4;stroke-linecap:round;opacity:0}
+.dr-shoot.go{animation:drshoot 1.2s ease-out forwards}
+@keyframes drshoot{0%{opacity:0;stroke-dashoffset:120}20%{opacity:1}100%{opacity:0;stroke-dashoffset:-120}}
+.dr-zoom{transition:transform .7s cubic-bezier(.3,.8,.3,1);transform-origin:0 0}
+.dr-sky.dawn>svg .skygrad{opacity:1}
+/* panel parts */
+.dr-week{display:flex;justify-content:space-between;gap:4px;padding:10px 12px;background:var(--paper2);border-radius:999px}
+.dr-week button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:2px;width:38px;font-size:11px;color:var(--sub);border-radius:12px;padding:2px 0}
+.dr-week button svg{width:24px;height:24px}
+.dr-week button[aria-current=true]{background:#fff;color:var(--ink);font-weight:700}
+.dr-week button[disabled]{cursor:default;opacity:.5}
+.dr-week button:focus-visible{outline:2px solid #8a7f9f}
+.dr-page{position:relative;background:#f7f4ed;border-radius:6px;padding:26px clamp(18px,2.6vw,30px) 22px;box-shadow:0 10px 30px rgba(55,55,62,.12);display:grid;gap:12px}
+.dr-page::before{content:"";position:absolute;left:28px;top:-8px;width:76px;height:18px;background:rgba(185,176,216,.75);transform:rotate(-4deg)}
+.dr-page.flip{animation:drflip .45s ease}
+@keyframes drflip{0%{opacity:0;transform:translateY(10px) rotate(.6deg)}}
+.dr-ph{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--sub)}
+.dr-ph .nav{display:flex;gap:4px}
+.dr-ph .nav button{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;font-size:16px;color:var(--ink)}
+.dr-ph .nav button:hover{background:var(--paper2)}
+.dr-ph .nav button:focus-visible{outline:2px solid #8a7f9f}
+.dr-kind{display:inline-block;font-size:11px;font-weight:700;padding:1px 10px;border-radius:999px;background:var(--ink);color:#fff;margin-left:6px;vertical-align:2px}
+.dr-kind[data-k=bad]{background:#7a5a63}.dr-kind[data-k=secret]{background:#6c6488}.dr-kind[data-k=warm]{background:#a3845a}.dr-kind[data-k=odd]{background:#557a78}
+.dr-page h3{margin:0;font-family:"Gowun Batang",serif;font-size:clamp(22px,2.4vw,28px);line-height:1.3}
+.dr-body{margin:0;font-family:"Gowun Batang",serif;font-size:16.5px;line-height:1.9;white-space:pre-wrap;word-break:keep-all}
+.dr-body .er{text-decoration:line-through;text-decoration-thickness:2px;filter:blur(3px);color:#6b6875;transition:filter .3s;cursor:help}
+.dr-body .er:hover{filter:blur(1.6px)}
+.dr-scene{background:var(--paper2);border-radius:6px;padding:10px 14px}
+.dr-scene small{font-size:11px;color:var(--sub)}
+.dr-scene p{margin:0;font-family:"Gowun Batang",serif;font-weight:700;font-size:15px}
+.dr-chips{display:flex;flex-wrap:wrap;gap:6px}
+.dr-chips span{display:inline-flex;gap:6px;font-size:12px;padding:3px 10px;border:1px solid #b6b1a8;border-radius:999px}
+.dr-chips b{color:var(--sub)}
+.dr-dream{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;font-size:14px}
+.dr-dream b{color:#8a7f9f;font-size:12px;padding-top:2px}
+.dr-dream span{font-family:"Gowun Dodum",sans-serif}
+.dr-lock{display:grid;gap:10px;justify-items:start;padding:12px 0}
+.dr-lock p{margin:0;color:var(--sub);font-size:14px}
+.dr-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dr-stats div{background:var(--paper2);border-radius:10px;padding:10px 12px}
+.dr-stats small{display:block;font-size:11px;color:var(--sub)}
+.dr-stats b{font-family:"Gowun Batang",serif;font-size:17px;line-height:1.3;display:block;overflow-wrap:anywhere}
+.dr-memo{background:#e8e2cd;padding:14px 18px;transform:rotate(-1.2deg);box-shadow:0 4px 10px rgba(55,55,62,.12)}
+.dr-memo small{font-size:11px;color:var(--sub)}
+.dr-memo p{margin:2px 0 0;font-family:"Gowun Dodum",sans-serif;font-size:18px;line-height:1.5}
+.dr-morning{border:1px dashed #b6b1a8;border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.dr-morning p{margin:0;font-size:14.5px;line-height:1.75}
+.dr-morning .say{font-family:"Gowun Batang",serif;font-weight:700;font-size:16px}
+.dr-actions{display:flex;flex-wrap:wrap;gap:8px}
+.dr-actions .dr-btn{flex:1 1 140px}
+.dr-panel .dr-btn.ghost{color:var(--ink)}
+.dr-hint{font-size:12px;color:var(--sub);margin:0}
+@media (prefers-reduced-motion:reduce){#v-dream *{animation:none!important;transition:none!important}}

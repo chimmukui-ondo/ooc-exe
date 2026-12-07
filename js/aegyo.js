@@ -1,0 +1,329 @@
+/* ===== 애교 파이터 ===== */
+(function(){
+const APPS = window.APPS = window.APPS || {};
+const esc = OC.esc;
+const MT = ["이름 늘여 부르기","삐진 척하기","소매 잡고 조르기","혀 짧은 소리로 부탁","하트 셀카","\"나 멋있어?\" 묻기","어깨에 기대 칭얼","나만의 애교 개발"];
+const RN = { P:"PERFECT!", G:"GOOD!", F:"FAIL…" };
+const RK = { P:"성공", G:"반쯤 성공", F:"거부" };
+const GN = { S:"애교 장인", A:"타고난 재능", B:"노력형", C:"뚝딱이", D:"애교 불능" };
+const SAMPLE1 = `[미션1]
+결과: 성공
+행동: 소파에 앉은 {PC}의 이름을 세 번이나 길게 늘여 불렀다. 마지막엔 목소리가 살짝 갈라졌다.
+대사: "{PC}…야아… 이제 됐지? 진짜 됐지?"
+반응: {PC}이(가) 무슨 일이냐는 얼굴로 고개를 갸웃했다.
+수치심: 22
+속마음: 위원회가 누군지 몰라도 반드시 찾아낸다.
+
+[미션2]
+결과: 반쯤
+행동: 볼을 부풀리고 입술을 내밀었지만 2초 만에 웃음이 터져 버렸다.
+대사: "흥. …아니, 잠깐만, 다시 할게."
+반응: {PC}이(가) 웃음을 참느라 어깨를 떨었다.
+수치심: 38
+속마음: 거울 앞에서 연습할 땐 됐는데.
+
+[미션3]
+결과: 성공
+행동: {PC}의 소매 끝을 손가락 두 개로 잡고 살짝 흔들었다.
+대사: "이거 하나만. 응? 하나만 사 줘."
+반응: {PC}이(가) 지갑을 꺼내다 말고 멈칫했다.
+수치심: 41
+속마음: 생각보다 효과가 좋아서 더 곤란하다.
+
+[미션4]
+결과: 거부
+행동: 입을 열었다가 그대로 다물고 고개를 저었다.
+대사: "그건 사람이 할 짓이 아니야. 위원회고 뭐고 이건 못 해."
+반응: {PC}이(가) "뭘 못 한다는 거야?" 하고 물었다.
+수치심: 55
+속마음: 이걸로 탈락이면 차라리 탈락하겠다.
+
+[미션5]
+결과: 반쯤
+행동: 셀카를 찍으며 손가락 하트는 했지만 시선은 끝까지 화면 밖에 있었다.
+대사: "빨리 찍어. 한 장만이야."
+반응: {PC}이(가) 그 사진을 바로 배경 화면으로 바꿨다.
+수치심: 63
+속마음: 지워 달라고 하면 더 이상해 보이겠지.
+
+[미션6]
+결과: 성공
+행동: 괜히 앞머리를 정리하다가 작게 물었다. 대답을 듣기도 전에 귀부터 빨개졌다.
+대사: "…나, 멋있어?"
+반응: {PC}이(가) "응. 멋있어." 하고 바로 대답했다.
+수치심: 77
+속마음: 왜 물어봤지. 왜. 근데 좋았다.
+
+[미션7]
+결과: 성공
+행동: {PC}의 어깨에 기대 3초를 버티다가 그대로 얼굴을 묻었다.
+대사: "피곤해… 조금만 이러고 있을래."
+반응: {PC}이(가) 아무 말 없이 머리를 쓰다듬었다.
+수치심: 86
+속마음: 이건 미션이라서 하는 거다. 미션이라서.
+
+[미션8]
+결과: 반쯤
+행동: 이마로 {PC}의 어깨를 콩, 콩 두 번 박았다. 본인은 이걸 애교라고 우겼다.
+대사: "이게 내 애교야. 이름은 박치기."
+반응: {PC}이(가) 웃으며 "그거 그냥 박치기잖아." 했다.
+수치심: 94
+속마음: 내년에도 위원회가 오면 이사 간다.`;
+const SAMPLE2 = `[결과]
+총점: 72
+등급: B
+등급평: 끝까지 버틴 근성에 점수를 드립니다. 미션 6과 7은 위원회 내부에서도 화제가 되었습니다.
+의외미션: 7
+의외이유: 가장 못 할 것 같던 미션에서 3초를 버티고 스스로 기댔기 때문이다.
+소감: 애교라는 건 생각보다 체력이 드는 일이었다. 위원회가 다시는 연락하지 않기를 바란다. …그래도 7번은, 조금 괜찮았던 것 같다.
+한마디: "…방금 본 거, 아무한테도 말하지 마."`;
+
+const rCode = v => { v = String(v || ""); if (/거부|실패|fail/i.test(v)) return "F"; if (/반|애매|good/i.test(v)) return "G"; if (/성공|perfect|완료/i.test(v)) return "P"; return "G"; };
+function parse1(text) {
+  const secs = OC.parse(text);
+  const ms = OC.secs(secs, /^미션\d+$/).map(s => ({
+    n: OC.idx(s.name), r: rCode(OC.get(s, "결과")), act: OC.get(s, "행동"), line: OC.get(s, "대사"), react: OC.get(s, "반응"),
+    shame: OC.num(OC.get(s, "수치심", "수치"), -1), think: OC.get(s, "속마음", "생각")
+  })).filter(m => m.n >= 1 && m.n <= 8);
+  const by = {}; ms.forEach(m => by[m.n] = m);
+  const list = []; let prev = 0;
+  for (let i = 1; i <= 8; i++) { const m = by[i]; if (m) { if (m.shame < 0) m.shame = Math.min(100, prev + 10); prev = m.shame; list.push(m); } }
+  return list;
+}
+function check1(text) {
+  const l = parse1(text); const have = l.map(m => m.n); const miss = [1,2,3,4,5,6,7,8].filter(i => !have.includes(i));
+  if (!l.length) return { ok:false, msg:"미션을 찾지 못했어요. [미션1] 같은 머리말이 들어간 답인지 확인해 주세요." };
+  if (miss.length) return { ok:false, partial:true, msg:`미션 ${l.length}/8 인식 · 빠진 미션: ${miss.join(", ")}. 답이 잘렸다면 채팅에 "이어서"라고 보내고 이어 붙여 넣어도 돼요. 이대로도 시작할 수 있어요.` };
+  return { ok:true, msg:"미션 8/8 인식 완료!" };
+}
+function parse2(text) {
+  const secs = OC.parse(text); const s = OC.sec(secs, /결과|보고/) || secs.find(x => x.f["총점"]); if (!s) return null;
+  const g = (OC.get(s, "등급").match(/[SABCD]/i) || [""])[0].toUpperCase();
+  const r = { score: OC.num(OC.get(s, "총점", "점수"), -1), grade: g, review: OC.get(s, "등급평", "평"), surprise: OC.num(OC.get(s, "의외미션", "의외"), 0), why: OC.get(s, "의외이유"), essay: OC.get(s, "소감", "소감문"), last: OC.get(s, "한마디") };
+  if (r.score < 0 && !r.grade && !r.essay) return null; return r;
+}
+function check2(text) { const r = parse2(text); if (!r) return { ok:false, msg:"[결과] 머리말과 총점·등급 칸을 찾지 못했어요." };
+  const miss = []; if (r.score < 0) miss.push("총점"); if (!r.grade) miss.push("등급"); if (!r.essay) miss.push("소감"); if (!r.last) miss.push("한마디");
+  return miss.length ? { ok:false, partial:true, msg:`빠진 칸: ${miss.join(", ")} · 이대로도 넣을 수 있어요.` } : { ok:true, msg:"결과 보고 인식 완료!" }; }
+const gradeFor = s => s >= 90 ? "S" : s >= 78 ? "A" : s >= 60 ? "B" : s >= 40 ? "C" : "D";
+
+APPS.aegyo = { title: "애교 파이터", init, enter, leave };
+let root, S = { raw1:"", raw2:"", demo:false }, M = [], R = null, stage = 0, step = 0, auto = false, autoT = 0, skipType = null, keyH = null;
+
+function init(el) {
+  root = el; const saved = OC.load("aegyo", {}); S.raw1 = saved.raw1 || ""; S.raw2 = saved.raw2 || "";
+  el.innerHTML = `<div class="ag">
+  <header class="ag-top"><button class="ag-chip" data-a="home">← OOC.EXE</button><span class="sp"></span><button class="ag-chip" data-a="mute" aria-pressed="false">♪ 소리</button><button class="ag-chip" data-a="totitle" hidden>⏏ 입력 화면</button></header>
+  <section class="ag-title" id="agTitle">
+    <div><div class="ag-cab"><div class="ag-screen">
+      <h1 class="ag-logo px">AEGYO<span>FIGHTER</span></h1>
+      <p class="ag-sub">애교 테스트 · 미션 8스테이지 대전</p>
+      <div class="ag-vs"><div class="who"><div class="mochi bob" id="agT1"></div><b id="agTn1"></b></div><div class="vs">VS</div><div class="who"><div class="mochi bob" id="agT2" style="animation-delay:.3s"></div><b>위원회</b></div></div>
+      <div class="ag-press">PRESS START</div>
+    </div><div class="ag-cab-base"><span class="stick"></span><i></i><i></i><i></i></div></div></div>
+    <div class="ag-ctrl">
+      <p class="ag-h">PLAYER SELECT</p>
+      <div class="ag-players"><div class="ag-pl"><label for="agNpc">1P · NPC</label><input id="agNpc" placeholder="캐릭터" autocomplete="off"></div><div class="ag-pl"><label for="agPc">2P · PC</label><input id="agPc" placeholder="유저" autocomplete="off"></div></div>
+      <div class="ag-coin" id="agC1"><span class="cn">COIN 1</span><h3>미션 테이프</h3><span class="slot"><i></i></span><p>미션 8개의 결과 · 행동 · 대사 · 반응 · 수치심 · 속마음</p>
+        <div class="row"><button class="ag-btn dark" data-a="copy1">OOC ① 복사</button><button class="ag-btn" data-a="paste1">답 넣기</button></div><div class="st" id="agS1"></div><div class="links"><button class="ag-link" data-a="view1">OOC 내용 보기</button></div></div>
+      <div class="ag-coin" id="agC2"><span class="cn">COIN 2</span><h3>결과 보고</h3><span class="slot"><i></i></span><p>총점 · 등급 · 소감문 · 마지막 한마디 (①을 보낸 같은 채팅에 이어서)</p>
+        <div class="row"><button class="ag-btn dark" data-a="copy2">OOC ② 복사</button><button class="ag-btn" data-a="paste2">답 넣기</button></div><div class="st" id="agS2"></div><div class="links"><button class="ag-link" data-a="view2">OOC 내용 보기</button></div></div>
+      <button class="ag-btn ag-start" data-a="start" id="agStart">START</button>
+      <p class="ag-note" id="agNote">COIN 1을 넣으면 시작할 수 있어요</p>
+      <div class="ag-demo"><button class="ag-link" data-a="demo">DEMO PLAY · 예시로 보기</button></div>
+    </div>
+  </section>
+  <section class="ag-fight" id="agFight" hidden>
+    <div class="ag-hud">
+      <div class="ag-np"><div class="pt" id="agP1"></div><div class="nm"><span id="agN1"></span><small>멘탈</small></div><div><div class="ag-bar" id="agB1"><i></i></div><div class="tx" id="agX1"></div></div></div>
+      <div class="ag-stage-no"><small>STAGE</small><b id="agSt">1/8</b></div>
+      <div class="ag-np r"><div class="pt">${envelopeSprite()}</div><div class="nm">위원회 <small>COMMITTEE</small></div><div><div class="ag-bar" id="agB2"><i></i></div><div class="tx" id="agX2"></div></div></div>
+    </div>
+    <nav class="ag-strip" id="agStrip" aria-label="스테이지"></nav>
+    <div class="ag-arena" id="agArena">
+      <div class="clouds"><i style="top:10%;animation-delay:-4s"></i><i style="top:24%;animation-delay:-17s;transform:scale(.7)"></i></div>
+      <svg class="grid" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:13},(_,i)=>`<line x1="50" y1="0" x2="${(i-6)*16+50}" y2="40" stroke="#9fd2bd" stroke-width=".3"/>`).join("")}${[3,8,15,24,36].map(y=>`<line x1="0" y1="${y}" x2="100" y2="${y}" stroke="#9fd2bd" stroke-width=".3"/>`).join("")}</svg>
+      <div class="spot"></div>
+      <div class="ag-fighter npc"><div class="shadow"></div><div class="mochi bob" id="agF1"></div><div class="ag-steam" id="agSteam" hidden><i></i><i></i><i></i></div></div>
+      <div class="ag-fighter pc"><div class="shadow"></div><div class="mochi bob" id="agF2" style="animation-delay:.4s"></div></div>
+      <div class="ag-think" id="agThink"></div>
+      <div class="ag-stamp"><div class="big" id="agBig"></div><div class="mt" id="agMt"></div></div>
+      <div class="ag-blush" aria-hidden="true"><b id="agBl">0%</b><i id="agBi"></i><small>볼 빨개짐</small></div>
+      <div class="ag-hearts" id="agHearts"></div>
+    </div>
+    <div class="ag-dlg" id="agDlg" role="button" tabindex="0" aria-label="다음 대사로 넘기기">
+      <span class="tag" id="agTag"></span><p class="line" id="agLine"></p><ul class="hist" id="agHist"></ul><span class="next" id="agNext">▼</span>
+    </div>
+    <div class="ag-ctl"><button class="ag-btn" data-a="prev">◀ 이전</button><button class="ag-btn" data-a="auto" id="agAuto">▶ 자동</button><span class="sp"></span><button class="ag-btn" data-a="skip">한 번에 보기</button><button class="ag-btn butter" data-a="rank">RANK</button></div>
+  </section>
+  <div class="ag-rank" id="agRank" hidden></div>
+  </div>`;
+  const $ = s => el.querySelector(s);
+  OC.bindNames($("#agPc"), $("#agNpc"));
+  OC.onNames(() => { paintTitle(); if (!$("#agFight").hidden) paintHud(); });
+  el.addEventListener("click", onClick);
+  $("#agDlg").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); advance(); } });
+  $("#agDlg").addEventListener("click", advance);
+  $("#agStrip").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { OC.sfx("select"); goStage(+b.dataset.i); } });
+  keyH = e => {
+    if (root.hidden || document.body.classList.contains("oc-lock")) return;
+    if (!$("#agRank").hidden) { if (e.key === "Escape") closeRank(); return; }
+    if ($("#agFight").hidden || e.target.matches("input,textarea")) return;
+    if (e.key === "ArrowRight" || (e.key === " " && e.target === document.body) || (e.key === "Enter" && e.target === document.body)) { e.preventDefault(); advance(); }
+    else if (e.key === "ArrowLeft") goStage(stage - 1);
+    else if (/^[1-8]$/.test(e.key) && M.find(m => m.n === +e.key)) goStage(M.findIndex(m => m.n === +e.key));
+    else if (e.key === "Escape") toTitle();
+  };
+  document.addEventListener("keydown", keyH);
+  paintTitle(); paintMute();
+}
+function enter() { paintTitle(); }
+function leave() { stopAuto(); }
+const $ = s => root.querySelector(s);
+function paintMute() { const b = $('[data-a="mute"]'); b.textContent = OC.muted ? "♪ 소리 꺼짐" : "♪ 소리 켜짐"; b.classList.toggle("on", !OC.muted); b.setAttribute("aria-pressed", String(!OC.muted)); }
+function paintTitle() {
+  $("#agT1").innerHTML = mochi({ who:"npc", mood:"normal", blush:.3 }); $("#agT2").innerHTML = envelopeSprite();
+  $("#agTn1").textContent = OC.NPC();
+  const c1 = S.raw1 ? check1(S.raw1) : null, c2 = S.raw2 ? check2(S.raw2) : null;
+  const n1 = S.raw1 ? parse1(S.raw1).length : 0;
+  $("#agC1").classList.toggle("ok", n1 > 0); $("#agC2").classList.toggle("ok", !!(S.raw2 && parse2(S.raw2)));
+  const s1 = $("#agS1"), s2 = $("#agS2");
+  s1.textContent = c1 ? (c1.ok ? "✓ " + c1.msg : c1.msg) : ""; s1.className = "st " + (c1 ? (c1.ok ? "good" : "warn") : "");
+  s2.textContent = c2 ? (c2.ok ? "✓ " + c2.msg : c2.msg) : "선택 · 넣으면 랭크 화면이 완성돼요"; s2.className = "st " + (c2 ? (c2.ok ? "good" : "warn") : "");
+  $('[data-a="paste1"]').textContent = n1 ? "다시 넣기" : "답 넣기"; $('[data-a="paste2"]').textContent = S.raw2 ? "다시 넣기" : "답 넣기";
+  $("#agStart").disabled = !n1; $("#agNote").textContent = n1 ? (S.raw2 ? "준비 완료! START를 눌러 주세요" : "START로 시작 · COIN 2는 나중에 넣어도 돼요") : "COIN 1을 넣으면 시작할 수 있어요";
+}
+function persist() { if (!S.demo) OC.save("aegyo", { raw1: S.raw1, raw2: S.raw2 }); }
+function part(n) { return window.OOC_LIST.find(o => o.app === "aegyo").parts[n - 1]; }
+async function onClick(e) {
+  const b = e.target.closest("[data-a]"); if (!b || !root.contains(b)) return;
+  const a = b.dataset.a;
+  if (a === "home") { OC.home(); }
+  else if (a === "mute") { OC.setMuted(!OC.muted); paintMute(); OC.sfx("blip"); }
+  else if (a === "copy1" || a === "copy2") { const n = a === "copy1" ? 1 : 2; const ok = await OC.copy(OC.fill(part(n).b)); OC.sfx("coin"); const c = $("#agC" + n); c.classList.remove("drop"); void c.offsetWidth; c.classList.add("drop"); OC.toast(ok ? `OOC ${n === 1 ? "①" : "②"} 복사 완료! 채팅에 보내 주세요` : "복사가 막혔어요. OOC 내용 보기에서 길게 눌러 복사하세요", "aegyo"); }
+  else if (a === "view1" || a === "view2") { const n = a === "view1" ? 1 : 2; OC.dialog({ theme:"aegyo", title:`OOC ${n === 1 ? "①" : "②"} · ${part(n).label}`, value: OC.fill(part(n).b), readonly:true }); }
+  else if (a === "paste1") { OC.dialog({ theme:"aegyo", title:"COIN 1 · 미션 테이프 답 넣기", hint:"OOC ①을 보내고 받은 답을 통째로 붙여 넣으세요. 답이 잘렸다면 이어 받은 부분까지 함께 붙여 넣어도 돼요.", value:S.raw1, check:check1, onOk: t => { S.demo = false; S.raw1 = t; persist(); OC.sfx("coin"); paintTitle(); } }); }
+  else if (a === "paste2") { OC.dialog({ theme:"aegyo", title:"COIN 2 · 결과 보고 답 넣기", hint:"OOC ②를 같은 채팅에 보내고 받은 답을 붙여 넣으세요.", value:S.raw2, check:check2, onOk: t => { S.demo = false; S.raw2 = t; persist(); OC.sfx("coin"); paintTitle(); if (!$("#agRank").hidden) openRank(); } }); }
+  else if (a === "start") { if (!S.raw1) return; S.demo = false; start(S.raw1, S.raw2); }
+  else if (a === "demo") { S.demo = true; start(OC.fill(SAMPLE1), OC.fill(SAMPLE2)); OC.toast("DEMO PLAY · 예시 답으로 보는 중이에요", "aegyo"); }
+  else if (a === "totitle") toTitle();
+  else if (a === "prev") goStage(stage - 1);
+  else if (a === "auto") { auto = !auto; $("#agAuto").textContent = auto ? "❚❚ 멈춤" : "▶ 자동"; $("#agAuto").classList.toggle("mint", auto); if (auto) scheduleAuto(); else stopAuto(); }
+  else if (a === "skip") { stopAuto(); openRank(); }
+  else if (a === "rank") { stopAuto(); openRank(); }
+  else if (a === "rclose") closeRank();
+  else if (a === "rpaste") { $('[data-a="paste2"]').click(); }
+  else if (a === "replay") { closeRank(); goStage(0); }
+  else if (a === "rcopy") { const ok = await OC.copy(summary()); OC.toast(ok ? "결과를 글로 복사했어요" : "복사가 막혔어요", "aegyo"); }
+}
+function start(raw1, raw2) {
+  M = parse1(raw1); R = raw2 ? parse2(raw2) : null; if (!M.length) return;
+  OC.sfx("start");
+  $("#agTitle").hidden = true; $("#agFight").hidden = false; $('[data-a="totitle"]').hidden = false;
+  root.scrollTop = 0; visited = new Set(); goStage(0);
+}
+function toTitle() { stopAuto(); closeRank(); $("#agFight").hidden = true; $("#agTitle").hidden = false; $('[data-a="totitle"]').hidden = true; paintTitle(); root.scrollTop = 0; }
+let visited = new Set();
+function paintStrip() {
+  $("#agStrip").innerHTML = M.map((m, i) => `<button data-i="${i}" ${visited.has(i) ? `data-r="${m.r}"` : ""} aria-current="${i === stage}" aria-label="스테이지 ${m.n} ${MT[m.n - 1]}${visited.has(i) ? " " + RK[m.r] : ""}">${visited.has(i) ? m.r : m.n}</button>`).join("");
+}
+function paintHud() {
+  const m = M[stage]; $("#agN1").textContent = OC.NPC();
+  $("#agP1").innerHTML = mochi({ who:"npc", mood: m.r === "F" ? "dizzy" : m.shame > 70 ? "shy" : "normal", blush: m.shame / 100 });
+  const mental = Math.max(0, 100 - m.shame); $("#agB1 i").style.width = mental + "%"; $("#agB1").classList.toggle("low", mental < 30);
+  $("#agX1").textContent = `수치심 ${m.shame}% 누적`;
+  const left = M.length - stage - 1; $("#agB2 i").style.width = (left / Math.max(1, M.length) * 100) + "%"; $("#agX2").textContent = left ? `남은 미션 ${left}` : "마지막 미션";
+  $("#agSt").textContent = `${m.n}/8`;
+  $("#agBi").style.height = m.shame + "%"; $("#agBl").textContent = m.shame + "%";
+}
+function setSprites(mood1, mood2, anim1, anim2) {
+  const m = M[stage];
+  const f1 = $("#agF1"), f2 = $("#agF2");
+  f1.innerHTML = mochi({ who:"npc", mood:mood1, blush:m.shame / 100, sweat: m.r === "F" || m.shame > 80 });
+  f2.innerHTML = mochi({ who:"pc", mood:mood2, blush: mood2 === "happy" ? .3 : 0 });
+  $("#agSteam").hidden = m.shame < 60;
+  for (const [f, an] of [[f1, anim1], [f2, anim2]]) { f.classList.remove("jump", "wobble", "shake"); if (an) { void f.offsetWidth; f.classList.add(an); } }
+}
+function hearts(n = 8) { if (OC.reduce) return; const box = $("#agHearts"); for (let i = 0; i < n; i++) { const s = document.createElement("span"); s.innerHTML = pixelHeart(["#f08aa2","#f6d98b","#8fd3bd","#b9a8ea"][i % 4]); s.style.left = (20 + Math.random() * 60) + "%"; s.style.animationDelay = (Math.random() * .4) + "s"; box.appendChild(s); setTimeout(() => s.remove(), 2000); } }
+function goStage(i) {
+  if (!M.length) return; stage = Math.max(0, Math.min(M.length - 1, i)); step = 0; visited.add(stage);
+  paintStrip(); paintHud(); renderStep(true);
+}
+const think = () => $("#agThink");
+function placeThink() { const t = think(), a = $("#agArena"), f = $(".ag-fighter.npc"), g = $(".ag-fighter.pc"); const ar = a.getBoundingClientRect(), fr = f.getBoundingClientRect(), gr = g.getBoundingClientRect();
+  t.classList.remove("side"); const gap = gr.left - fr.right;
+  if (gap > t.offsetWidth * .8) { t.classList.add("side"); t.style.left = (fr.right - ar.left - 6) + "px"; t.style.top = Math.max(8, fr.top - ar.top - t.offsetHeight * .4) + "px"; }
+  else { t.style.left = Math.max(8, Math.min(ar.width - t.offsetWidth - 8, fr.left - ar.left - 10)) + "px"; t.style.top = Math.max(8, fr.top - ar.top - t.offsetHeight - 22) + "px"; } }
+function renderStep(fresh) {
+  const m = M[stage]; const tag = $("#agTag"), line = $("#agLine"), hist = $("#agHist"), big = $("#agBig");
+  if (skipType) { skipType(); skipType = null; }
+  $("#agNext").textContent = (step >= 4 && stage >= M.length - 1) ? "RANK ▶" : step >= 4 ? "NEXT ▶" : "▼";
+  think().classList.remove("on");
+  const prev = []; if (step > 1 && m.act) prev.push("· " + m.act); if (step > 2 && m.line) prev.push(`${OC.NPC()} ▸ ${m.line}`); if (step > 3 && m.react) prev.push(`${OC.PC()} ▸ ${m.react}`);
+  hist.innerHTML = prev.map(p => `<li>${esc(p)}</li>`).join("");
+  line.className = "line";
+  if (step === 0) {
+    big.textContent = RN[m.r]; big.dataset.r = m.r; big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop");
+    $("#agMt").textContent = `MISSION ${m.n} · ${MT[m.n - 1]}`;
+    tag.textContent = "MISSION " + m.n; tag.dataset.who = "nar";
+    skipType = OC.typeOut(line, `${MT[m.n - 1]} — 결과: ${RK[m.r]}`, 50, scheduleAuto);
+    if (m.r === "P") { OC.sfx("perfect"); setSprites("happy", "calm", "jump", ""); hearts(10); }
+    else if (m.r === "G") { OC.sfx("good"); setSprites("shy", "calm", "wobble", ""); hearts(4); }
+    else { OC.sfx("fail"); setSprites("dizzy", "calm", "shake", ""); const ar = $("#agArena"); ar.classList.remove("quake"); void ar.offsetWidth; ar.classList.add("quake"); }
+  } else if (step === 1) {
+    tag.textContent = "행동"; tag.dataset.who = "nar"; line.className = "line nar"; OC.sfx("blip");
+    setSprites(m.r === "F" ? "normal" : m.shame > 60 ? "shy" : "normal", "calm");
+    skipType = OC.typeOut(line, m.act || "(행동 기록 없음)", 45, scheduleAuto);
+  } else if (step === 2) {
+    tag.textContent = OC.NPC(); tag.dataset.who = "npc"; OC.sfx("blip");
+    setSprites(m.r === "P" ? "happy" : m.shame > 60 ? "shy" : "normal", "calm", "wobble");
+    skipType = OC.typeOut(line, m.line || "…", 32, scheduleAuto);
+  } else if (step === 3) {
+    tag.textContent = OC.PC(); tag.dataset.who = "pc"; OC.sfx("blip");
+    setSprites(m.shame > 60 ? "shy" : "normal", m.r === "F" ? "normal" : "happy", "", "jump");
+    skipType = OC.typeOut(line, m.react || "…", 38, scheduleAuto);
+  } else {
+    tag.textContent = "속마음"; tag.dataset.who = "think"; line.className = "line think"; OC.sfx("blip");
+    setSprites(m.shame > 50 ? "shy" : "normal", "calm");
+    const t = think(); t.textContent = m.think ? `(${m.think})` : "(…)"; placeThink(); t.classList.add("on");
+    skipType = OC.typeOut(line, m.think ? `(${m.think})` : "(…)", 38, scheduleAuto);
+  }
+}
+function advance() {
+  if (!M.length) return;
+  const line = $("#agLine");
+  if (line._typer) { skipType && skipType(); skipType = null; return; }
+  if (step < 4) { step++; renderStep(); }
+  else if (stage < M.length - 1) { OC.sfx("step"); goStage(stage + 1); }
+  else { stopAuto(); openRank(); }
+}
+function scheduleAuto() { clearTimeout(autoT); if (auto && $("#agRank").hidden) autoT = setTimeout(advance, step === 0 ? 1500 : 2300); }
+function stopAuto() { clearTimeout(autoT); if (auto && root) { auto = false; const b = $("#agAuto"); if (b) { b.textContent = "▶ 자동"; b.classList.remove("mint"); } } }
+const pts = { P:100, G:62, F:25 };
+function estScore() { return Math.round(M.reduce((s, m) => s + pts[m.r], 0) / Math.max(1, M.length)); }
+function openRank() {
+  const box = $("#agRank"); const est = !R || R.score < 0; const score = est ? estScore() : R.score; const g = (R && R.grade) || gradeFor(score);
+  const sm = M.find(m => R && m.n === R.surprise);
+  box.innerHTML = `<div class="ag-rbox" role="dialog" aria-modal="true" aria-label="랭크 결과">
+    <button class="ag-chip ag-rx" data-a="rclose">✕ 닫기</button>
+    <div class="ag-rhead"><div class="ag-grade" data-g="${g}">${g}</div><div><small>RANK · ${esc(OC.NPC())}</small><h2>${esc(GN[g] || "")}</h2><div class="ag-score"><span id="agScore">0</span><small> / 100${est ? " · 임시 채점" : ""}</small></div></div></div>
+    <div class="ag-rrow">${M.map(m => `<span data-r="${m.r}" title="${esc(MT[m.n - 1])}">${m.r}</span>`).join("")}</div>
+    ${R && R.review ? `<div class="ag-card"><h4>위원회 한 줄 평</h4><p>${esc(R.review)}</p></div>` : ""}
+    ${sm ? `<div class="ag-card"><h4>가장 의외였던 미션 · ${sm.n}번 ${esc(MT[sm.n - 1])}</h4><p>${esc(R.why || sm.line)}</p></div>` : ""}
+    ${R ? `<div class="ag-credits" aria-label="위원회 제출 소감문"><div class="roll">
+      <p><span class="k">AEGYO FIGHTER</span><br>— 최종 편집본 —</p><p><span class="k">출연</span><br>${esc(OC.NPC())}</p><p><span class="k">입회</span><br>${esc(OC.PC())}</p>
+      <p><span class="k">위원회 제출 소감문</span><br>${esc(R.essay || "")}</p><p><span class="k">THANK YOU FOR PLAYING</span><br>♥</p></div></div>
+      ${R.last ? `<div class="ag-last"><div class="mochi bob">${mochi({ who:"npc", mood:"shy", blush:.9 })}</div><div class="bub">${esc(R.last.replace(/^["“]|["”]$/g, ""))}</div></div>` : ""}`
+    : `<div class="ag-missing"><b>COIN 2 · 결과 보고를 넣으면 랭크가 완성돼요</b><span style="font-size:13px">지금 점수는 미션 결과로 계산한 임시 점수예요.</span><button class="ag-btn dark" data-a="rpaste">결과 보고 답 넣기</button></div>`}
+    <div class="ag-rbtns"><button class="ag-btn pink" data-a="rcopy">결과 글로 복사</button><button class="ag-btn" data-a="replay">처음부터 다시 보기</button><button class="ag-btn" data-a="totitle">입력 화면</button></div>
+  </div>`;
+  box.hidden = false; OC.sfx(g === "S" || g === "A" ? "win" : "chime");
+  const el = $("#agScore"); if (OC.reduce) el.textContent = score; else { let v = 0; const t0 = performance.now(); const tick = now => { v = Math.min(score, Math.round((now - t0) / 1200 * score)); el.textContent = v; if (v < score) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+  box.querySelector(".ag-rx").focus();
+}
+function closeRank() { const b = $("#agRank"); if (b) b.hidden = true; }
+function summary() {
+  const est = !R || R.score < 0, score = est ? estScore() : R.score, g = (R && R.grade) || gradeFor(score);
+  return [`[애교 파이터 결과] ${OC.NPC()} — RANK ${g} ${GN[g] || ""} · ${score}점${est ? "(임시)" : ""}`, ...M.map(m => `미션 ${m.n} ${MT[m.n - 1]}: ${RK[m.r]} · 수치심 ${m.shame}%`), R && R.review ? "한 줄 평: " + R.review : "", R && R.essay ? "소감: " + R.essay : "", R && R.last ? "마지막 한마디: " + R.last : ""].filter(Boolean).join("\n");
+}
+})();

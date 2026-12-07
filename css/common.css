@@ -1,0 +1,40 @@
+/* shared: app views, dialog, toast */
+.view{position:fixed;inset:0;z-index:40;overflow:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.view[hidden]{display:none}
+.view [hidden]{display:none!important}
+body.in-app{overflow:hidden}
+body.oc-lock{overflow:hidden}
+.oc-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:90;
+  background:#2f2d2a;color:#f3f1ec;padding:10px 16px;border-radius:999px;font:600 14px/1.4 "Noto Sans KR",system-ui,sans-serif;transition:.2s;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center}
+.oc-toast.on{opacity:1;transform:translate(-50%,0)}
+.oc-toast[data-theme=aegyo]{background:#4b3f58;color:#fff4f7;font-family:Galmuri11,"Noto Sans KR",sans-serif}
+.oc-toast[data-theme=dream]{background:#e9e4d6;color:#38383f}
+.oc-toast[data-theme=plan]{background:#33312d;color:#f4f0e7}
+.oc-dlg{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px}
+.oc-dlg[hidden]{display:none}
+.oc-dlg-back{position:absolute;inset:0;background:rgba(20,18,24,.55);backdrop-filter:blur(2px)}
+.oc-dlg-box{position:relative;width:min(560px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:10px;background:#f6f3ee;color:#2f2d2a;border-radius:14px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:"Noto Sans KR",system-ui,sans-serif;animation:ocpop .16s ease}
+@keyframes ocpop{from{transform:scale(.96);opacity:0}}
+.oc-dlg-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.oc-dlg-head b{font-size:17px}
+.oc-dlg-x{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;font-size:22px;border-radius:8px}
+.oc-dlg-x:hover{background:rgba(0,0,0,.06)}
+.oc-dlg-hint{margin:0;font-size:13px;color:#6d6963;line-height:1.55}
+.oc-dlg-hint:empty{display:none}
+.oc-dlg-ta{width:100%;min-height:220px;flex:1;resize:vertical;border:1px solid #cfc9c0;border-radius:10px;padding:12px;font:15px/1.65 "Noto Sans KR",system-ui,sans-serif;background:#fff;color:#2f2d2a;box-sizing:border-box}
+.oc-dlg-ta:focus{outline:2px solid #8a93a3;outline-offset:1px}
+.oc-dlg-msg{font-size:13px;min-height:1.4em;line-height:1.5}
+.oc-dlg-msg.good{color:#4f7a5a}.oc-dlg-msg.warn{color:#a8605a}
+.oc-dlg-row{display:flex;gap:8px;justify-content:flex-end}
+.oc-dlg-b{font:600 14px "Noto Sans KR",sans-serif;padding:0 18px;min-height:44px;border-radius:10px;border:1px solid #2f2d2a;background:#2f2d2a;color:#fff;cursor:pointer}
+.oc-dlg-b.ghost{background:transparent;color:#2f2d2a}
+.oc-dlg[data-theme=aegyo] .oc-dlg-box{background:#fff8f4;border:3px solid #4b3f58;border-radius:6px;box-shadow:6px 6px 0 #4b3f58;font-family:Galmuri11,"Noto Sans KR",sans-serif}
+.oc-dlg[data-theme=aegyo] .oc-dlg-ta,.oc-dlg[data-theme=aegyo] .oc-dlg-b{font-family:Galmuri11,"Noto Sans KR",sans-serif;border-radius:4px}
+.oc-dlg[data-theme=aegyo] .oc-dlg-b{background:#4b3f58;border-color:#4b3f58}
+.oc-dlg[data-theme=aegyo] .oc-dlg-b.ghost{background:transparent;color:#4b3f58}
+.oc-dlg[data-theme=dream] .oc-dlg-box{background:#eeeae1}
+.oc-dlg[data-theme=dream] .oc-dlg-b{background:#3e4354;border-color:#3e4354;border-radius:999px}
+.oc-dlg[data-theme=dream] .oc-dlg-b.ghost{background:transparent;color:#3e4354}
+.oc-dlg[data-theme=plan] .oc-dlg-box{background:#f4f0e7;border-radius:4px}
+.oc-dlg[data-theme=plan] .oc-dlg-b{border-radius:4px}
+@media (prefers-reduced-motion:reduce){.oc-dlg-box{animation:none}.oc-toast{transition:none}}
